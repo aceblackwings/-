@@ -13,7 +13,7 @@
 >
 > 8. **사용자 없이 주고받기(2026-11-22 사용자 결정)**: Claude Code가 **3시간마다** 열린 `codex/…` PR을 찾아 검토 → 고칠 점은 PR 댓글(「Claude 검토」)로 남기고, Codex는 같은 PR에 푸시로 답함. **테스트 전부 통과 + Claude 검토 통과면 Claude Code가 바로 병합**(사용자 승인 불필요). 단 결제 금액·결제 흐름(`pay.js`·`worker/`의 결제 경로)·환불·약관·개인정보처리방침(`legal/`·`tools/legal_pages.mjs`)이 바뀌는 PR은 사용자에게 한 줄 요약 후 확인받고 병합(토스 재심사). Codex에 넘길 일은 Claude Code가 `docs/codex/작업이름.md` 지시서로 올림. 사용자에게 묻는 것은 계정 화면 작업(Cloudflare·토스·구글 플레이)·비밀 키·위 민감 변경뿐.
 >
-> **진행 중**: (없음)
+> **진행 중**: [Claude Code · claude/quirky-lamport-q12er3 · 2027년 운세·정통사주·궁합·타로 영웅 일대기 소설형 · saju-app/js/premium.js·storyreport.js·novel.js·app.js(bookletHTML·openReader)·compat.js·tarot.js]
 
 ## 최근 버전 (최근 5개 · 그 전 기록은 `docs/changelog.md`)
 
