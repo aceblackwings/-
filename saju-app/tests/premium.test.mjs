@@ -25,7 +25,7 @@ t('그해 상세판: 사람마다 1만 4천 자 이상, 12달·분야 8개가 �
     const r = yearRep(p);
     assert.ok(r.chars >= 14000, `상세판 ${r.chars}자`);
     assert.equal(r.sections.find((s) => s.key === 'months').blocks.filter((b) => /^\d+월/.test(b.h)).length, 12);
-    assert.equal(r.sections.find((s) => s.key === 'fields').blocks.length, 8);
+    assert.equal(r.sections.find((s) => s.key === 'fields').blocks.filter((b) => !b.bridge).length, 8);
     assert.equal(r.chars, charCount(r));
   }
 });
@@ -76,12 +76,16 @@ t('타로 다리: 주제마다 상세판의 맞는 분야로 잇고, 질문 2개
     }
   }
 });
-t('v0.76 신년운세 자세히 보기: 1장 = 조심할 일과 넘는 법(이유·신호·미리·그 순간·지나고 나서·좋은 운), 2장 = 실천법', () => {
+t('v0.95 신년운세 자세히 보기 = 영웅 일대기: 편지 → 주인공 → 지난해 → 올해 바람 → 고비(조심할 일과 넘는 법) → 무기(실천법) → 사람 → 일과 돈 → 열두 달 → 분야 → 맺음, 장 제목·번호 없이', () => {
   for (const p of PEOPLE) {
-    const r = yearRep(p); const ch = r.sections.filter((x) => /^\d+장 · /.test(x.h));
-    assert.match(ch[0].h, /^1장 · 2027년 조심할 일, 이렇게 넘어요/); assert.match(ch[1].h, /^2장 · 위기를 좋은 운으로/);
-    assert.deepEqual(ch.map((x) => Number(x.h.match(/^(\d+)장/)[1])), ch.map((x, i) => i + 1), '장 번호가 1부터 차례대로');
-    const w = ch[0].blocks.filter((b) => b.h?.startsWith('🔎'));
+    const r = yearRep(p); const main = r.sections.filter((x) => !x.appendix);
+    assert.ok(r.saga && main.every((x) => x.saga), '읽기 화면에서 장 제목 숨김');
+    const order = main.map((x) => x.key).filter((k) => k !== 'brief');
+    assert.deepEqual(order, ['open', 'hero', 'why', 'wind', 'risk', 'fix', 'people', 'money', 'months', 'fields', 'close'].filter((k) => order.includes(k)));
+    assert.ok(order.includes('hero') && order.includes('risk'), '주인공·고비 장');
+    for (const x of main.slice(1)) assert.ok(x.blocks[0]?.bridge, `${x.key} 이어 주는 말로 시작`);
+    const risk = main.find((x) => x.key === 'risk');
+    const w = risk.blocks.filter((b) => b.h?.startsWith('🔎'));
     // v0.94 이야기체: 꼬리표(왜 생길까: ·① 미리 준비: …) 대신 이어 주는 말로 같은 내용이 들어감
     for (const b of w) {
       const txt = b.paras.join(' ');
@@ -89,9 +93,10 @@ t('v0.76 신년운세 자세히 보기: 1장 = 조심할 일과 넘는 법(이�
       assert.ok(!/[①②③]|왜 생길까:|미리 준비:|좋은 운으로 바꾸기:/.test(txt), `${b.h} 꼬리표가 남지 않음`);
       assert.ok(b.novel, '읽기 화면에서 작은 제목 숨김');
     }
-    assert.ok(ch[0].blocks.some((b) => b.h?.startsWith('🍵')), '쉬어 갈 달 지나는 법');
-    assert.ok(ch[0].blocks.some((b) => b.h?.startsWith('🧭')), '흔들릴 때 세 줄');
-    const text = flat(r); assert.ok(!/\(6장\)/.test(text.split('6장 ·')[0] || ''), '옛 장 번호 참조가 남지 않음');
+    assert.ok(risk.blocks.some((b) => b.h?.startsWith('🍵')), '쉬어 갈 달 지나는 법');
+    assert.ok(risk.blocks.some((b) => b.h?.startsWith('🧭')), '흔들릴 때 세 줄');
+    const body = main.map((x) => [x.h, ...x.blocks.flatMap((b) => b.paras)].join(' ')).join(' ');
+    assert.ok(!/\d+장|다음 장에서는|「한눈에 정리」/.test(body), '장 번호·차례 문장이 남지 않음');
   }
   assert.equal(crisisOf('rel-clash-day').signs, crisisOf('clash').signs); assert.ok(crisisOf('없는키').turn);
 });

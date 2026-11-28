@@ -152,3 +152,45 @@ export function novelBlock(b) {
 export function novelize(rep) {
   return { ...rep, sections: rep.sections.map((s) => (s.appendix ? s : { ...s, intro: s.intro ? prose(s.intro) : s.intro, blocks: s.blocks.map(novelBlock) })) };
 }
+
+// ======================================================================
+// v0.95 영웅 일대기(2026-11-28 사용자 「운세·사주·궁합·타로를 소설에서 영웅의 일대기와 미래를 설명하듯이,
+// 과거·현재·미래·장점·단점·조심할 점·고칠 점·앞으로 일어날 일까지 빠져들게」 → 존댓말 이야기꾼 · 장 제목 없이 한 편)
+// ① 장 순서를 이야기 흐름(주인공 → 지나온 길 → 지금 → 고비 → 무기 → 동료 → 앞날 → 맺음)대로 다시 놓고
+// ② 장마다 앞 장과 이어 주는 말(bridge)을 첫 문단으로 붙이고
+// ③ 「다음 장에서는 …」 줄과 「6장의 …」 같은 장 번호 참조를 지움(앞뒤 위치에 맞게 「앞에서 이야기한」「뒤에서 이야기할」)
+// 장 제목(h)은 결제 창의 「이야기 흐름 미리 보기」용으로 번호만 떼어 남기고, 읽기 화면에서는 숨김(s.saga)
+// ======================================================================
+const SENT = /(?<=[.!?])\s+/;
+/** 장 번호 참조 지우기: at = 지금 장의 자리, posOf(번호) = 그 번호 장의 새 자리(없으면 null) */
+export function unchapter(text, at = 0, posOf = () => null) {
+  if (!text) return text;
+  const where = (n) => { const p = posOf(Number(n)); return p == null || p > at ? '뒤에서 이야기할' : '앞에서 이야기한'; };
+  return String(text).split(SENT).filter((s) => !(
+    /「한눈에 정리」/.test(s) // 첫 화면에서 뺀 「한눈에 정리」를 가리키는 문장
+    || /\d+\s*장(은|는|부터|에서는)\s|\d+\s*~\s*\d+\s*장|\d+장부터/.test(s) // 차례를 소개하는 문장
+    || /^다음 장에서는/.test(s)
+  )).map((s) => s
+    .replace(/\s*\((?:자세히는\s*)?\d+장\)/g, '')
+    .replace(/(\d+)장의\s/g, (m, n) => `${where(n)} `)
+    .replace(/(\d+)장에서\s/g, (m, n) => (where(n) === '앞에서 이야기한' ? '앞에서 ' : '뒤에서 '))
+    .replace(/(\d+)장(?=[.,\s])/g, '이 이야기'))
+    .join(' ').replace(/\s{2,}/g, ' ').trim();
+}
+/** 장 순서 바꾸기 + 이어 주는 말 + 번호 지우기. order에 없는 장은 뒤에(부록은 맨 뒤 그대로) */
+export function sagaOrder(sections, order, bridges = {}) {
+  const numKey = new Map(); sections.forEach((s) => { const n = s.h?.match(/^(\d+)장 · /)?.[1]; if (n) numKey.set(Number(n), s.key); });
+  const byKey = new Map(sections.map((s) => [s.key, s]));
+  const main = order.map((k) => byKey.get(k)).filter((s) => s && !s.appendix);
+  const rest = sections.filter((s) => !order.includes(s.key) && !s.appendix);
+  const all = [...main, ...rest, ...sections.filter((s) => s.appendix)];
+  const pos = new Map(all.map((s, i) => [s.key, i]));
+  const posOf = (n) => (numKey.has(n) ? pos.get(numKey.get(n)) ?? null : null);
+  return all.map((s, i) => {
+    if (s.appendix) return s;
+    const br = bridges[s.key]; const fix = (t) => unchapter(t, i, posOf);
+    const blocks = s.blocks.filter((b) => !b.cliff).map((b) => ({ ...b, h: b.h, paras: b.paras.map(fix).filter(Boolean) })).filter((b) => b.paras.length);
+    const intro = br && br.dropIntro ? '' : fix(s.intro); // 이어 주는 말 → 장 머리말 → 본문 순서(머리말도 본문 문단으로)
+    return { ...s, saga: true, h: String(s.h || '').replace(/^(\d+장|맺음) · /, ''), intro: null, blocks: [...(br || intro ? [{ bridge: true, paras: [br?.text ?? br, intro].filter(Boolean) }] : []), ...blocks] };
+  });
+}

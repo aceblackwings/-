@@ -128,7 +128,11 @@ t('v0.51 직설 문장: 한눈에 정리(할 일·피할 일·언제)가 맨 앞
   const MET = /덫|무기|무대|돛|항해|바람이 부|부는 바람|화살|꽃다발|꿀이|탐정|날개|보약|주인공|여정|산길|등을 받쳐|등을 밀|손을 잡고|말랑/;
   for (const p of PEOPLE.slice(0, 6)) {
     const [y, , life] = reports(p);
-    for (const r of [y, life]) {
+    // v0.95 영웅 일대기(사용자 결정 2026-11-28): 이야기로 읽는 상세판은 한눈에 정리 없이 한 편, 주인공·무기·무대 같은 이야기 낱말 허용(본문 행동 문장은 그대로 직설)
+    const SAGA_OK = /주인공|무기|무대|여정|산길/;
+    for (const x of mainText(y)) { const m = x.match(MET)?.[0]; assert.ok(!m || SAGA_OK.test(m), `${y.kind} 비유: ${m} | ${x}`); }
+    assert.ok(y.saga && !y.sections.some((x) => x.key === 'brief'));
+    for (const r of [life]) {
       const i = r.sections.findIndex((x) => x.key === 'brief'); assert.ok(i >= 0 && i <= 1, `${r.kind} 한눈에 정리 위치 ${i}`);
       const b = r.sections[i].blocks; const sn = (x) => x.paras.join(' ').split(/[,.?!]\s+/).length; // v0.94 이야기체: 목록이 문장으로 이어짐
       assert.ok(sn(b.find((x) => x.h.startsWith('✅'))) >= 3); assert.match(b.find((x) => x.h.startsWith('⛔')).paras.join(' '), /피하세요|멀리하세요/);
@@ -136,7 +140,8 @@ t('v0.51 직설 문장: 한눈에 정리(할 일·피할 일·언제)가 맨 앞
     }
     const st = bookletStory({ y: yearOf(p.s, 2027, p.g), thisYear: yearOf(p.s, 2026, p.g), saju: p.s, name: '은하', gender: p.g });
     assert.ok(st.brief?.blocks.some((x) => x.h.startsWith('📅'))); assert.ok(st.scene && /시작하세요/.test(st.hook), '장면 다음에 쉽게 말하면');
-    for (const x of [st.hook, st.cliff, ...st.chapters.flatMap((c) => [c.h, ...c.paras])]) assert.ok(!MET.test(x), `책자 비유: ${x}`);
+    for (const x of [st.hook, st.cliff, ...st.chapters.flatMap((c) => [c.h, ...c.paras])]) { const m = x.match(MET)?.[0]; assert.ok(!m || SAGA_OK.test(m), `책자 비유: ${x}`); }
+    assert.ok(st.chapters.every((c) => !c.h), 'v0.95 책자 예고편은 장 제목 없이 한 편');
     for (let d = 1; d <= 20; d++) {
       const f = computeFortune(p.s, { year: 2026, month: 12, day: d }, { gender: p.g }); const x = todayStory(f, p.s, fiveScores(f));
       assert.equal(x.dont.length, 2); assert.match(x.story, /오늘 할 일:/); assert.ok(x.scene, '이야기 한 장면은 직설 문장과 짝으로 있음');
