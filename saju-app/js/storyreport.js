@@ -1,7 +1,7 @@
 // 이야기로 읽는 상세판·정통사주(v0.50, 2026-11-05 사용자 의견)
 // 본문 = 공감 → 원인(어떤 기운이 들어와서) → 위험·피할 일 → 인연 → 돈과 일(사업 분야) → 이겨 내는 법 → 목표
 // 어려운 계산 근거는 맨 뒤 「부록」으로 보냄(premium.js). 순수 로직만(테스트: tests/storybook.test.mjs)
-import { josa } from './josa.js';
+import { josa, iyeyo } from './josa.js';
 import { GOD_TALE, TODAY_TALE, EL_TALE, EL_NAME, PLAIN_GOD } from './storybook.js';
 import { tenGod, BRANCH_MAIN_STEM, STEM_ELEMENT, ANIMALS } from './saju.js';
 import { incomingRelations, REL_INFO } from './relations.js';
@@ -88,7 +88,7 @@ export function yearStoryChapters(ctx) {
   // 1장 · 올해 부는 바람
   const elLine = yEl === yong ? `게다가 그해 들어오는 오행이 ${who}에게 가장 필요한 ${elWord(yong)}이라, 몸과 마음이 평소보다 편한 해예요.`
     : yEl === saju.gisin ? `다만 그해 들어오는 오행이 ${who}에게 이미 넉넉한 ${elWord(yEl)}이라, 일을 더 벌이기보다 줄이고 정리할 때 편해져요.`
-      : `그해 들어오는 오행은 ${elWord(yEl)}이에요. ${who}에게 가장 필요한 ${elWord(yong)}은 아니어서, 6장의 실천법으로 필요한 기운을 따로 채우면 돼요.`;
+      : `그해 들어오는 오행은 ${elWord(yEl)}이에요. ${who}에게 가장 필요한 ${elWord(yong)}은 아니어서, 뒤에서 이야기할 실천법으로 필요한 기운을 따로 채우면 돼요.`;
   out.push({ key: 'wind', h: `1장 · ${Y}년에 들어오는 기운`, blocks: [
     { h: `🧭 올해 들어오는 기운: ${PLAIN_GOD[god]}`, paras: [T.feel, T.why, elLine] },
     { h: '👀 올해 주변 사람이 보는 나', paras: [observer(GROUP_OF[god], who, '올해 ')] },
@@ -108,7 +108,7 @@ export function yearStoryChapters(ctx) {
   if (rel) why.push(rel.good ? `반가운 소식도 있어요. ${rel.text}` : `올해 마음이 흔들릴 수 있는 이유가 하나 더 있어요. ${rel.text}`);
   const weak = saju.weakest; const wpct = saju.elements[weak];
   why.push(`그리고 타고난 사주에 ${elWord(weak)}이 적은 편(${wpct}%)이라, ${EL_TALE[weak].lack} 지칠 때 이 점을 떠올리면 「내가 부족해서가 아니라 기운이 비어서 그렇구나」 하고 스스로를 덜 탓하게 돼요.`);
-  why.push(`그래서 ${Y}년은 이렇게 달라져요. ${PLAIN_GOD[god]}이 들어와, ${sentence(T.gift[0])} ${sentence(T.gift[1])} 3장에서는 피할 일을, 4~6장에서는 도움이 되는 사람·맞는 일·실천법을 알려 드려요.`);
+  why.push(`그래서 ${Y}년은 이렇게 달라져요. ${PLAIN_GOD[god]}이 들어와, ${sentence(T.gift[0])} ${sentence(T.gift[1])} 이 해에 넘어야 할 고비와, 그 고비를 함께 넘어 줄 사람·일·습관이 이 이야기 뒤에 차례로 나와요.`);
   out.push({ key: 'why', h: '2장 · 요즘 마음이 무거웠던 이유', blocks: [{ paras: why }] });
 
   // 3장 · 위험과 피해야 할 일
@@ -145,7 +145,7 @@ export function yearStoryChapters(ctx) {
       `${who}에게 가장 필요한 기운은 ${elWord(yong)}이에요. 일도 이 기운이 흐르는 분야를 고르면, 같은 노력으로 더 오래 더 크게 남아요.`,
       ...E.biz.map(([f, r]) => `· ${f} — ${r}`),
       ...(H ? [`곁에서 돕는 ${elWord(saju.heesin)} 쪽 분야도 잘 맞아요: ${H.biz.slice(0, 3).map(([f]) => f).join(', ')}.`] : []),
-      '지금 하는 일이 이 분야가 아니어도 괜찮아요. 일하는 방식·장소·함께하는 사람에 이 기운을 더하면 돼요(6장).',
+      '지금 하는 일이 이 분야가 아니어도 괜찮아요. 일하는 방식·장소·함께하는 사람에 이 기운을 더하면 돼요.',
     ] },
     { h: '💰 올해 돈이 움직이는 때', paras: [
       `돈 흐름이 가장 좋은 달은 ${mList(wM)}, 사업·새 일을 꺼내기 좋은 달은 ${mList(bM)}이에요. 큰 결정은 이 달들에 몰아 두세요.`,
@@ -206,8 +206,7 @@ export function yearClosing(ctx) {
   return { key: 'close', h: `맺음 · 나의 ${y.sajuYear}년 목표 세 가지`, blocks: [{ paras: [
     `① 마음의 목표: ${T.goal}. ② 돈의 목표: ${wM.m.solarMonth}월에 미뤄 둔 돈 결정 하나를 끝내기. ③ 사람의 목표: ${lM.m.solarMonth}월에 고마운 사람과 마음을 나누기.`,
     `세 가지를 휴대폰 메모나 달력에 적어 두세요. 적어 둔 목표는 잊혀도 다시 돌아와요.`,
-    `${who}, 점수가 좋은 달에는 미뤄 둔 일을 시작하고, 점수가 낮은 달에는 새 일을 벌이지 말고 정리하세요. 그리고 한 해 내내 6장의 방법으로 ${EL_NAME[saju.yongsin]} 기운을 곁에 두세요.`,
-    `6월과 12월에 이 책 맨 앞의 「한눈에 정리」를 다시 열어, 할 일을 몇 개 지켰는지 확인해 보세요.`,
+    `${who}, 점수가 좋은 달에는 미뤄 둔 일을 시작하고, 점수가 낮은 달에는 새 일을 벌이지 말고 정리하세요. 그리고 한 해 내내 앞에서 이야기한 방법으로 ${EL_NAME[saju.yongsin]} 기운을 곁에 두세요.`,
   ] }] };
 }
 
@@ -288,7 +287,7 @@ export function lifeStoryChapters(ctx) {
     { h: '🌳 타고난 성향', paras: [`${josa(who, '은/는')} ${DM_STORY[saju.dayMaster]}`, `${GROUP_HEAR[gi]} 사주에 「${top.mean}」이 가장 많아서(${top.pct}%) 그래요. ${top.strong}`] },
     { h: '🌼 태어난 날이 말해 주는 나', paras: (() => { const ij = buildIlju(saju); return [ij.paras.personality, `사랑할 때: ${ij.paras.love}`, `일할 때: ${ij.paras.work}`]; })() },
     { h: '👀 주변 사람이 보는 나', paras: [observer(gi, who, '')] },
-    { h: '🪞 남들은 모르는 속마음', paras: [`${GOD_TALE[GROUP_REP_HARD[gi]].feel.replace(/^요즘 /, '')} 이런 마음이 자주 든다면, 그건 ${who}의 사주가 그렇게 생겼기 때문이에요. 나쁜 성질이 아니라, 2~3장의 방법대로 다루면 장점이 되는 성질이에요.`, ...(gp ? [`${who}의 타고난 그릇은 「${gp.title}」이에요. 강점은 ${gp.strengths.slice(0, 2).join(', ')}.`] : [])] },
+    { h: '🪞 남들은 모르는 속마음', paras: [`${GOD_TALE[GROUP_REP_HARD[gi]].feel.replace(/^요즘 /, '')} 이런 마음이 자주 든다면, 그건 ${who}의 사주가 그렇게 생겼기 때문이에요. 나쁜 성질이 아니라, 뒤에서 이야기할 방법대로 다루면 장점이 되는 성질이에요.`, ...(gp ? [`${who}의 타고난 그릇은 「${gp.title}」이에요. 강점은 ${gp.strengths.slice(0, 2).join(', ')}.`] : [])] },
   ] });
 
   const hard = [];
@@ -391,8 +390,7 @@ export function lifeOpening(saju, who) {
 export function lifeClosing(saju, who) {
   const yong = saju.yongsin;
   return { key: 'close', h: '맺음 · 정리', blocks: [{ paras: [
-    `정리하면, 점수가 높은 10년에는 미뤄 둔 큰 목표를 시작하고, 점수가 낮은 10년에는 새 일을 줄이고 실력과 건강을 다지세요. 어느 때든 ${josa(elWord(yong), '을/를')} 곁에 두는 8장의 습관이 도움이 돼요.`,
-    `해마다 생일 무렵에 이 책 맨 앞의 「한눈에 정리」를 다시 열어, 할 일을 지키고 있는지 확인해 보세요.`,
+    `정리하면, 점수가 높은 10년에는 미뤄 둔 큰 목표를 시작하고, 점수가 낮은 10년에는 새 일을 줄이고 실력과 건강을 다지세요. 어느 때든 ${josa(elWord(yong), '을/를')} 곁에 두는 습관이 도움이 돼요.`,
   ] }] };
 }
 const LOVE_SOLO = [
@@ -451,11 +449,13 @@ export function bookletStory(ctx) {
     scene: `${y.sajuYear}년 12월의 어느 저녁, ${josa(who, '은/는')} 달력을 넘기다 ${best.solarMonth}월 칸의 메모를 보고 웃게 될지도 몰라요. 「그때 시작하길 정말 잘했다.」`,
     hook: `${y.sajuYear}년은 ${PLAIN_GOD[y.year.god]}이 들어오는 해예요. 가장 좋은 달은 ${best.solarMonth}월이니, 미뤄 둔 일은 이 달에 시작하세요.`,
     brief: ch.find((s) => s.key === 'brief'),
+    // v0.95 영웅 일대기 예고편: 장 제목 없이 주인공 → 지난해 → 올해 바람 순서로 이어지는 한 편(h는 비워 둠)
     chapters: [
-      { h: wind.h, paras: [...wind.blocks[0].paras, ...(wind.blocks.find((b) => b.h?.startsWith('👀'))?.paras || [])] },
-      { h: why.h, paras: why.blocks[0].paras.slice(0, 1) },
+      { h: '', paras: [`이 이야기의 주인공은 ${iyeyo(who)}.`, lifeStoryChapters({ saju, gender: ctx.gender, name: ctx.name }).find((s) => s.key === 'me')?.blocks[0]?.paras[0]].filter(Boolean) },
+      ...(why.blocks[0].paras.length && ctx.thisYear ? [{ h: '', paras: [`그런 ${who}에게 ${y.sajuYear - 1}년은 어떤 해였을까요?`, ...why.blocks[0].paras.slice(0, 1)] }] : []),
+      { h: '', paras: [`그리고 ${y.sajuYear}년, ${who} 앞에 새 바람이 불어와요.`, ...wind.blocks[0].paras, ...(wind.blocks.find((b) => b.h?.startsWith('👀'))?.paras || [])] },
     ],
-    cliff: `여기까지가 한눈에 보는 요약이에요. 조심할 일이 생기는 이유와 넘는 법, 도움이 되는 사람과 띠, 나에게 맞는 일·사업 분야 6가지, 열두 달의 장면은 바로 아래 「자세히 보기」에서 이어서 볼 수 있어요.`,
+    cliff: `이야기는 여기서 잠시 숨을 골라요. ${y.sajuYear}년의 ${who}에게 기다리는 고비 ${trapN}가지와 그 고비를 넘는 법, 곁에 나타날 사람과 띠, 나에게 맞는 일, 그리고 열두 달의 장면은 바로 아래 「자세히 보기」에서 이어져요.`,
     yong: saju.yongsin,
   };
 }
@@ -469,9 +469,20 @@ export function sajuStory(ctx) {
     hook: lifeOpening(ctx.saju, who),
     brief: ch.find((s) => s.key === 'brief'),
     blocks: me.blocks.filter((b) => !b.cliff),
-    hard: { h: hard.h, paras: hard.blocks[0].paras.slice(0, 2) },
+    hard: { key: 'hard', h: hard.h, paras: hard.blocks[0].paras.slice(0, 2) },
     more: lifeSummaryMore(ch),
-    cliff: `여기까지가 ${josa(who, '을/를')} 한눈에 보는 요약이에요. 왜 그런지에 대한 이유, 지나온 10년과 앞날의 장면, 사주 글자로 본 근거는 맨 아래 「자세히 보기」에서 이어서 볼 수 있어요.`,
+    // v0.95 영웅 일대기(무료 예고편): 장 제목 대신 이어 주는 말 한 줄(상세판의 이어 주는 말과는 다른 글)
+    bridges: {
+      hard: `그런데 이야기 속 영웅에게도 약한 고리가 있듯, ${who}에게도 자꾸 같은 자리에서 걸리는 고비가 있어요.`,
+      risk: `그래서 ${josa(who, '은/는')} 평생 이것만은 조심하면 좋아요.`,
+      people: `다행히 ${who}의 길에는 힘이 되어 줄 사람들이 있어요.`,
+      body: '먼 길을 걸으려면 몸부터 챙겨야 하지요.',
+      work: `그리고 ${josa(who, '이/가')} 가장 빛나는 일은 이런 쪽이에요.`,
+      now: `지금 ${josa(who, '은/는')} 인생의 이런 계절을 지나고 있어요.`,
+      bring: '어느 계절이든 운을 끌어오는 방법이 있어요.',
+      goal: '마지막으로, 평생 품고 갈 한 줄이에요.',
+    },
+    cliff: `${who}의 이야기는 여기서 잠시 숨을 골라요. 왜 그런 사람이 되었는지, 지나온 10년과 다가올 10년마다 어떤 장면이 기다리는지, 그리고 여덟 글자로 본 근거는 맨 아래 「자세히 보기」에서 이어져요.`,
   };
 }
 
@@ -484,15 +495,15 @@ function lifeSummaryMore(ch) {
   const blocks = (k) => (sec(k)?.blocks || []).filter((b) => !b.cliff);
   const pick = (k, test, n = 9) => blocks(k).filter((b) => test(b.h || '')).map((b) => ({ h: b.h, paras: b.paras.slice(0, n) }));
   const out = [];
-  const risk = blocks('risk'); if (risk.length) out.push({ h: sec('risk').h, paras: risk.flatMap((b) => b.paras) });
+  const risk = blocks('risk'); if (risk.length) out.push({ key: 'risk', h: sec('risk').h, paras: risk.flatMap((b) => b.paras) });
   const love = pick('people', (h) => h.startsWith('💗'), 1); const helper = pick('people', (h) => h.startsWith('🤝'));
-  if (love.length || helper.length) out.push({ h: sec('people').h, paras: [...love, ...helper].flatMap((b) => b.paras) });
-  const body = blocks('body')[0]; if (body) out.push({ h: sec('body').h, paras: body.paras.slice(0, 1) });
+  if (love.length || helper.length) out.push({ key: 'people', h: sec('people').h, paras: [...love, ...helper].flatMap((b) => b.paras) });
+  const body = blocks('body')[0]; if (body) out.push({ key: 'body', h: sec('body').h, paras: body.paras.slice(0, 1) });
   const earn = pick('work', (h) => h.startsWith('💼'), 1); const rule = pick('work', (h) => h.startsWith('🧭'));
-  if (earn.length || rule.length) out.push({ h: sec('work').h, paras: [...earn, ...rule].flatMap((b) => b.paras) });
-  const now = pick('seasons', (h) => h.startsWith('지금')); if (now.length) out.push({ h: `⏳ ${now[0].h.replace(/\s*🌟/, '')}`, paras: now[0].paras });
-  const bring = pick('fix', (h) => h.startsWith('🌱')); if (bring.length) out.push({ h: bring[0].h, paras: bring[0].paras });
-  const goal = pick('fix', (h) => h.startsWith('🎯')); if (goal.length) out.push({ h: goal[0].h, paras: goal[0].paras });
+  if (earn.length || rule.length) out.push({ key: 'work', h: sec('work').h, paras: [...earn, ...rule].flatMap((b) => b.paras) });
+  const now = pick('seasons', (h) => h.startsWith('지금')); if (now.length) out.push({ key: 'now', h: `⏳ ${now[0].h.replace(/\s*🌟/, '')}`, paras: now[0].paras });
+  const bring = pick('fix', (h) => h.startsWith('🌱')); if (bring.length) out.push({ key: 'bring', h: bring[0].h, paras: bring[0].paras });
+  const goal = pick('fix', (h) => h.startsWith('🎯')); if (goal.length) out.push({ key: 'goal', h: goal[0].h, paras: goal[0].paras });
   return out;
 }
 

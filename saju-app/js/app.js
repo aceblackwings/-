@@ -44,7 +44,7 @@ import { tenGodProfile, pillarReadings, personSummary, natalWatch } from './nata
 import { growEquipped, fillOf, replaceCharm, pairType, fiveDone, elementsOwned, setUnlocked, boostRarity, offerUnlocked, offerValue, offerable, removeOffered, equipLine, charmKey, GROW_FULL, RARITY_KO as CC_RARITY_KO, TYPE_KO, OFFER_UNLOCK } from './charmcare.js';
 import { buildNote, markNote, weekStamps, stampRarity, AREA_CHARM, RARITY_KO, MONTH_KEY_NEED, monthStamps, STORY_STEPS, newStoryIndex, storiesOpen, buildStories } from './note.js';
 import { ELEMENT_LUCK } from './fortune.js';
-import { TAROT_TOPICS, TAROT_SPREADS, TAROT_SITU, shuffleDeck, readTarot, cardOf, ROMAN, markSeen, repeatLine, KID, KID_REV, plainTarot } from './tarot.js';
+import { TAROT_TOPICS, TAROT_SPREADS, TAROT_SITU, shuffleDeck, readTarot, cardOf, ROMAN, markSeen, repeatLine, KID, KID_REV, plainTarot, tarotSaga } from './tarot.js';
 import { fiveScores } from './todayfive.js';
 import { todayStory, setEmpathy, empathyReply } from './todaystory.js';
 import { plainText, yearize, EL_NAME } from './storybook.js';
@@ -780,7 +780,7 @@ function sajuStoryHTML() {
   const P = (t) => `<p>${esc(plainText(t))}</p>`;
   return `<article class="card sj-story"><h3>📖 쉽게 읽는 나</h3>
     <p class="bk-hook">${esc(plainText(st.hook))}</p>
-    ${[...st.blocks, st.hard, ...st.more].map((b) => { const n = novelBlock({ ...b, h: plainText(b.h), paras: b.paras.map((x) => plainText(x)) }); return `${/^\d+장/.test(n.h) ? `<h4>${esc(n.h)}</h4>` : ''}${n.paras.map((x) => `<p>${esc(x)}</p>`).join('')}`; }).join('')}
+    ${[...st.blocks, st.hard, ...st.more].map((b) => { const n = novelBlock({ ...b, h: plainText(b.h), paras: b.paras.map((x) => plainText(x)) }); const br = st.bridges?.[b.key]; return `${br ? `<p class="bk-orn" aria-hidden="true">✦ ✦ ✦</p><p class="bk-bridge"><b>${esc(plainText(br))}</b></p>` : ''}${n.paras.map((x) => `<p>${esc(x)}</p>`).join('')}`; }).join('')}
     <p class="bk-cliff">${esc(plainText(st.cliff))}</p>
   </article>`;
 }
@@ -2186,7 +2186,7 @@ function bookletHTML(bd = bookletData()) {
     <section class="bk-story">
       ${st.scene ? `<p class="bk-scene">🎬 ${esc(PT(st.scene))}</p>` : ''}
       <p class="bk-hook"><b>쉽게 말하면,</b> ${esc(PT(st.hook))}</p>
-      ${st.chapters.map((c) => `<h3>${esc(PT(c.h))}</h3>${c.paras.map(P).join('')}`).join('')}
+      ${st.chapters.map((c, i) => `${c.h ? `<h3>${esc(PT(c.h))}</h3>` : i ? '<p class="bk-orn" aria-hidden="true">✦ ✦ ✦</p>' : ''}${c.paras.map(P).join('')}`).join('')}
       <p class="bk-cliff">${esc(PT(IN_APP ? st.cliff.replace(/[^.]*「자세히 보기」[^.]*\./, '').trim() || st.cliff : st.cliff))}</p>
     </section>
     ${IN_APP ? `<p class="bk-lead">${esc(PT(sum.lead))}</p>
@@ -2269,12 +2269,12 @@ function premiumYearOfferBox(bd) {
   const rep = premiumYearOf(bd); const Y = bd.y.sajuYear; const key = yearKey(Y);
   if (shopOwns(loadShop(), key)) {
     const until = viewUntil(loadShop(), key);
-    return `<section class="hanji hj-offer owned" id="hj-year-offer"><p class="hj-eyebrow">📜 ${Y}년 운세 · 내 서재</p><h3>조심할 일과 넘는 법부터 열두 달까지 ${kChars(rep.chars)}</h3><p class="hj-note">${until ? `${ymd(until)}까지 이 기기에서 볼 수 있어요` : '이 기기에서 볼 수 있어요'}</p><button type="button" class="hj-buy" data-read="year">📖 자세히 보기</button></section>`;
+    return `<section class="hanji hj-offer owned" id="hj-year-offer"><p class="hj-eyebrow">📜 ${Y}년 운세 · 내 서재</p><h3>${Y}년, 나를 주인공으로 한 한 편의 이야기 ${kChars(rep.chars)}</h3><p class="hj-note">${until ? `${ymd(until)}까지 이 기기에서 볼 수 있어요` : '이 기기에서 볼 수 있어요'}</p><button type="button" class="hj-buy" data-read="year">📖 자세히 보기</button></section>`;
   }
   const was = shopExpired(loadShop(), key);
   return `<section class="hanji hj-offer" id="hj-year-offer"><p class="hj-eyebrow">📜 ${Y}년 운세 · 자세히 보기</p>
-    <h3>조심할 일과 넘는 법부터 열두 달까지 ${kChars(rep.chars)}</h3>
-    <p class="hj-desc">${Y}년에 조심할 일이 왜 생기는지, 어떤 장면에서 알아채고 어떻게 넘으면 좋은 운으로 바뀌는지부터 차근차근 풀어 드려요. 이어서 도움이 되는 사람과 띠, 나에게 맞는 일·사업 분야, 열두 달의 장면까지 이어져요.</p>
+    <h3>${Y}년, 나를 주인공으로 한 한 편의 이야기 ${kChars(rep.chars)}</h3>
+    <p class="hj-desc">주인공인 내가 어떤 사람인지(타고난 장점과 약점), 지난해 어떤 길을 지나왔는지에서 시작해 ${Y}년에 만날 고비와 넘는 법, 곁에 나타날 사람, 나에게 맞는 일과 돈의 흐름, 그리고 열두 달의 장면까지 소설처럼 이어서 읽어요.</p>
     ${lifeTocHTML(rep)}
     <p class="hj-note">${PAY.freeReports ? '🎁 지금은 결제 없이 바로 열려요 · 정식 판매 때 ' : ''}${was && !PAY.freeReports ? '열람 기간이 끝났어요 · ' : ''}${won(PAY_PRODUCTS.year.price)} · 결제일부터 ${VIEW_DAYS / 30}개월 동안 열람 · 자동 결제 아님 · 운세 점수는 결제와 상관없이 같아요</p>
     <button type="button" class="hj-buy" data-report-buy="year">📖 ${was ? '다시 열기' : '자세히 보기'} · ${PAY.freeReports ? `<s>${won(PAY_PRODUCTS.year.price)}</s> 지금 무료` : won(PAY_PRODUCTS.year.price)}</button></section>`;
@@ -2286,7 +2286,7 @@ const lifeOwned = () => shopOwns(loadShop(), 'life');
 /** v0.76 돈으로 여는 보고서 두 가지: 평생 정통사주(life) · 신년운세 자세히 보기(year, 그해마다 따로) */
 const PAID_REPORT = {
   life: { icon: '🀄', head: '여덟 글자를 처음부터 끝까지', toast: '평생 정통사주' },
-  year: { icon: '📜', head: '조심할 일과 넘는 법부터 열두 달까지', toast: '신년운세 자세히 보기' },
+  year: { icon: '📜', head: '나를 주인공으로 한 한 해의 이야기', toast: '신년운세 자세히 보기' },
 };
 /** 신년운세가 보여 주는 해: 프로필이 있으면 책자와 같은 해, 없으면(결제창 바로 보기) 오늘 날짜로 정함 */
 function bookletYearNow() {
@@ -2295,7 +2295,7 @@ function bookletYearNow() {
   const sy = sajuYearOf(date); return showNextYear(date, sy) ? sy + 1 : sy;
 }
 const reportKey = (kind) => (kind === 'year' ? yearKey(bookletYearNow()) : kind);
-const lifeTocHTML = (rep) => `<details class="lp-toc"><summary>📑 차례 미리 보기 · ${rep.toc.length}개 장</summary>${tocHTML(rep)}</details>`;
+const lifeTocHTML = (rep) => `<details class="lp-toc"><summary>${rep.saga ? `📖 이야기 흐름 미리 보기 · ${rep.toc.length}개 장면` : `📑 차례 미리 보기 · ${rep.toc.length}개 장`}</summary>${tocHTML(rep)}</details>`;
 const ymd = (t) => { const d = new Date(t); return `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일`; };
 function lifeOfferBox() {
   if (IN_APP) return '';
@@ -2382,12 +2382,12 @@ function openReader(kind, jump = null) {
   if (!rep) return;
   document.querySelectorAll('.hj-reader').forEach((x) => x.remove());
   const P = (t) => `<p>${esc(t)}</p>`;
-  const secHTML = (s, i) => `<section class="hj-sec" id="hj-s${i}"><h3>${esc(s.h)}</h3>${s.intro ? `<p class="hj-intro">${esc(s.intro)}</p>` : ''}${s.blocks.map((b, j) => `<div class="hj-blk${b.cliff ? ' hj-cliff' : ''}${b.novel ? ' novel' : ''}" id="hj-s${i}-b${j}">${b.h && !b.novel ? `<h4>${esc(b.h)}</h4>` : ''}${b.paras.map(P).join('')}</div>`).join('')}</section>`;
+  const secHTML = (s, i) => `<section class="hj-sec${s.saga ? ' saga' : ''}" id="hj-s${i}" aria-label="${esc(s.h)}">${s.saga ? (i ? '<p class="hj-orn" aria-hidden="true">✦ ✦ ✦</p>' : '') : `<h3>${esc(s.h)}</h3>`}${s.intro ? `<p class="hj-intro">${esc(s.intro)}</p>` : ''}${s.blocks.map((b, j) => `<div class="hj-blk${b.cliff ? ' hj-cliff' : ''}${b.novel ? ' novel' : ''}${b.bridge ? ' hj-bridge' : ''}" id="hj-s${i}-b${j}">${b.h && !b.novel ? `<h4>${esc(b.h)}</h4>` : ''}${b.paras.map(P).join('')}</div>`).join('')}</section>`;
   const box = document.createElement('div'); box.className = 'hj-reader hanji'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', rep.title);
   box.innerHTML = `<header class="hj-bar"><button type="button" class="hj-close" data-reader-close aria-label="닫기">✕</button><span>${esc(rep.title)}</span><small>${kChars(rep.chars)}</small></header>
     <article class="hj-book" data-formal>
       <header class="hj-cover"><p class="hj-eyebrow">${PRODUCTS[rep.kind].icon} ${esc(rep.title)}</p><h2>${esc(rep.sub)}</h2><span class="hj-seal" aria-hidden="true">${esc(state.profile.name ? state.profile.name.slice(0, 2) : '符')}</span></header>
-      <nav class="hj-index">${rep.sections.map((s, i) => s.appendix ? '' : `<a href="#hj-s${i}" data-hj-jump="hj-s${i}">${esc(s.h)}</a>`).join('')}${rep.sections.some((s) => s.appendix) ? `<a href="#hj-appendix" data-hj-jump="hj-appendix" class="hj-ap-link">📎 부록 · 풀이의 근거</a>` : ''}</nav>
+      ${rep.saga ? '' : `<nav class="hj-index">${rep.sections.map((s, i) => s.appendix ? '' : `<a href="#hj-s${i}" data-hj-jump="hj-s${i}">${esc(s.h)}</a>`).join('')}${rep.sections.some((s) => s.appendix) ? `<a href="#hj-appendix" data-hj-jump="hj-appendix" class="hj-ap-link">📎 부록 · 풀이의 근거</a>` : ''}</nav>`}
       ${rep.sections.map((s, i) => s.appendix ? '' : secHTML(s, i)).join('')}
       ${rep.sections.some((s) => s.appendix) ? `<details class="hj-appendix" id="hj-appendix"><summary>📎 부록 · 풀이의 근거 <small>사주 용어로 된 계산 근거예요. 궁금한 분만 펼쳐 보세요</small></summary>${rep.sections.map((s, i) => s.appendix ? secHTML(s, i) : '').join('')}</details>` : ''}
       <footer class="hj-end"><p>— 끝 —</p>${PAID_REPORT[kind] ? `<p class="hj-free" data-raw>🍵 여기까지 ${kChars(rep.chars)}, 끝까지 읽어 주셔서 고마워요.<small>${viewUntil(loadShop(), reportKey(kind)) ? `${ymd(viewUntil(loadShop(), reportKey(kind)))}까지 이 기기에서 다시 볼 수 있어요.` : ''}</small></p>` : `<p class="hj-free" data-raw>🍵 여기까지 ${kChars(rep.chars)}, 광고 없이 무료로 읽으셨어요.<small>12지신 강림의 운세는 광고가 없어요. <a href="legal/free.html" target="_blank" rel="noopener" data-web-only>어떻게 운영하나요?</a></small></p>`}<button type="button" class="hj-buy" data-reader-close>닫기</button></footer>
@@ -3680,8 +3680,7 @@ function renderTarot() {
     const cardName = (c) => `${c.card.kind === 'major' ? `${ROMAN[c.card.num]}. ` : ''}${c.card.name} · ${c.card.title}`;
     body = `<p class="tr-guide">${r.topic.icon} 「${r.topic.ask}」${r.situ ? `<br><small>내 상황: ${r.situ.label}</small>` : ''}</p>
       <div class="tr-cards n${r.cards.length}">${r.cards.map((c) => `<div class="tr-card"><small class="tr-pos">${c.pos}</small>${tarotFace(c.card.key, c.reversed ? 'sleepy' : (c.card.mood || 'smile'), c.reversed)}<b>${cardName(c)}</b><small class="tr-kw">${c.keyword}</small></div>`).join('')}</div>
-      <p class="ts-why tr-plain"><span><b class="ts-plain">쉽게 말하면,</b> ${esc(plainTarot(r))}</span></p>
-      <section class="ts-tile watch ts-one"><h4>⚠️ 조심할 점</h4><p>${esc(w.bad)}.</p></section>
+      <div class="ts-why tr-plain tr-saga">${tarotSaga(r).map((x) => `<p>${esc(x)}</p>`).join('')}</div>
       ${(r.repeats || []).map((x) => `<p class="tr-repeat">${esc(x.line)}</p>`).join('')}
       <p class="muted tr-fold-guide">🃏 카드 설명이 궁금하면 눌러서 열어 보세요</p>
       ${r.cards.map((c) => { const rp = (r.repeats || []).find((x) => x.key === c.card.key); const k = KID[c.card.key] || ['', '']; return `<details class="tr-read">
@@ -5824,8 +5823,7 @@ function compatResultHTML(fr, idx) {
   return `<div class="card cp-result">
     <div class="compat-stage cp-small">${svg}</div>
     <h3 style="margin:10px 0 4px;color:${c.grade.color}">${c.grade.label} · ${c.score}점</h3>
-    <p class="ts-why cp-story"><span>${esc(story.para)}</span></p>
-    <section class="ts-tile watch ts-one cp-watch"><h4>⚠️ 조심할 점</h4><p>${esc(story.watch)}</p></section>
+    <div class="ts-why cp-story cp-saga">${story.paras.map((x) => `<p>${esc(x)}</p>`).join('')}</div>
     <div class="cp-offer">${compatOfferHTML(fr)}</div>
     <div class="cp-acts">
       <button class="primary" type="button" data-story="compat">📸 궁합 카드 스토리 공유</button>

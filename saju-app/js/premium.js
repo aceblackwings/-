@@ -3,7 +3,7 @@
 // - 모든 글은 엔진 값(period.js·saju.js·relations.js·yearcheck.js…)에서 만들어 같은 입력이면 늘 같은 글
 // - 설계 원칙 3: 결제는 「더 자세히 읽기」만 연다. 점수는 무료 화면과 같은 값(여기서 점수를 바꾸지 않음)
 // - 순수 로직만(테스트: tests/premium.test.mjs — 분량·조사·금지어·결정성)
-import { novelize } from './novel.js';
+import { novelize, sagaOrder } from './novel.js';
 import { josa, iyeyo, hasBatchim } from './josa.js';
 import { GOD_READING, crossLine, turnLine, STAGE_PERIOD } from './reading.js';
 import { categoryScores, monthDays, yearOf } from './period.js';
@@ -69,6 +69,8 @@ function finish(rep, yr = null, skip = null) {
   let out = dedupeReport({ ...rep, sub: P(rep.sub), sections }, skip ? skip.map((t) => P(t)) : []);
   if (skip) out = mendChapters(sections, out);
   out = dedupeReport(novelize(out), skip ? skip.map((t) => P(t)) : []); // v0.94 소설처럼 이어 읽히게(번호·목록·작은 제목 → 이어지는 문장) · 목록이 문장이 되며 같아진 문장은 한 번만
+  // v0.95 영웅 일대기: 요약판과 겹쳐 본문이 다 빠진 장면은 이어 주는 말만 남지 않게 통째로 뺌
+  if (out.saga) out.sections = out.sections.filter((s) => !s.saga || s.key === 'open' || s.blocks.some((b) => !b.bridge && b.paras.join('').trim()));
   out.summarized = !!skip;
   out.toc = tocOf(out); out.chars = charCount(out);
   return out;
@@ -249,8 +251,8 @@ export function buildPremiumYear(ctx) {
       // 요약판(첫 화면)에 이미 같은 장면이 있으면 상세판 편지는 장면 없이 시작(v0.59 4단계)
       ...(ctx.skip ? [] : [`🎬 ${y.sajuYear}년 12월의 어느 저녁, ${josa(who, '은/는')} 달력을 넘기다 ${best[0]}월 칸의 메모를 보고 웃게 될지도 몰라요. 「그때 시작하길 정말 잘했다.」 쉽게 말하면, ${best[0]}월은 올해 가장 좋은 달이니 미뤄 둔 일은 이 달에 시작하세요.`,
       `${who}, ${y.sajuYear}년은 ${PLAIN_GOD[god]}이 들어오는 해예요. 한 줄로 말하면 「${GOD_READING[god].keyword}」의 해예요. 이 책은 올해 무엇을 하고 무엇을 피하면 되는지, 그리고 그 이유를 차례로 알려 드려요.`]),
+      `이 이야기의 주인공은 ${iyeyo(who)}. 무대는 ${y.sajuYear}년 입춘부터 열두 달, 이 해를 끌고 가는 힘은 「${GOD_READING[god].keyword}」예요. 주인공이 어떤 사람인지, 지난해 어떤 길을 지나왔는지, 올해 어떤 고비와 기회를 만나 어떻게 넘고 끝내 무엇을 손에 쥐는지, 처음부터 끝까지 한 편의 이야기로 들려 드릴게요. 어려운 계산 근거는 맨 뒤 부록에 있고, 점수는 무료 화면과 같은 값이에요.`,
       `흐름이 가장 좋은 세 달은 ${best.join('·')}월, 속도를 늦추고 다지기 좋은 두 달은 ${slow.join('·')}월이에요.${yong.length ? ` 그리고 ${yong.join('·')}월은 ${who}에게 가장 필요한 ${EL_NAME[saju.yongsin]} 기운이 하늘에서 내려오는 달이라, 몸과 마음이 한결 편해요.` : ''}`,
-      '바로 다음 「한눈에 정리」에 올해 할 일·피할 일·좋은 달을 모아 두었어요. 1장은 올해 조심할 일이 왜 생기고 어떤 장면에서 알아채며 어떻게 넘는지, 2장은 위기를 좋은 운으로 바꾸는 실천법이에요. 3장부터 6장까지는 들어오는 기운·지난해의 이유·사람·돈과 일, 7장은 열두 달, 8장은 분야별 전략이에요. 어려운 계산 근거는 맨 뒤 부록에 있어요. 점수는 무료 화면과 같은 값이에요.',
     ] }],
   });
 
@@ -316,7 +318,26 @@ export function buildPremiumYear(ctx) {
   void km; void seasons;
   sections.push(yearClosing(ctx), appendix);
 
-  return finish({ kind: 'year', year: y.sajuYear, title: `${y.sajuYear}년 상세 운세`, sub: `${yearName(y.year.pillar)} · ${who}`, sections }, { year: y.sajuYear, now: ctx.nowYear ?? null }, ctx.skip || null);
+  // v0.95 영웅 일대기: 주인공(타고난 장점·단점) 장을 더하고, 이야기 흐름대로 다시 놓음 · 장 제목은 읽기 화면에서 숨김
+  const life = Object.fromEntries(lifeStoryChapters({ saju, gender: ctx.gender, name }).map((x) => [x.key, x]));
+  const meP = life.me?.blocks[0]?.paras || []; const hardP = life.hard?.blocks[0]?.paras || [];
+  sections.splice(1, 0, { key: 'hero', h: `주인공 · ${josa(who, '은/는')} 이런 사람`, blocks: [{ paras: [...meP, (hardP[1] || '').split(/(?<=[.)])\s+(?=모자란 쪽은)/)[0], `넘치는 힘은 장점이 되고, 모자란 기운은 이 해에 무엇을 채워야 하는지 알려 주는 길잡이가 돼요.`].filter(Boolean) }] });
+  const el0 = EL_NAME[saju.yongsin];
+  const BR = {
+    hero: '이야기는 주인공이 어떤 사람인지에서 시작해요.',
+    why: `이런 ${josa(who, '이/가')} 지나온 ${y.sajuYear - 1}년을 먼저 돌아볼게요.`,
+    wind: `그리고 ${y.sajuYear}년 입춘, 새 바람이 불어와요. 이 해에 ${who}에게 찾아오는 것은 ${iyeyo(PLAIN_GOD[god])}.`,
+    risk: `하지만 좋은 이야기에는 언제나 고비가 있어요. ${y.sajuYear}년의 ${who}에게도 넘어야 할 산이 몇 개 있어요. 미리 알고 가면 고비는 반쯤 넘은 셈이에요.`,
+    fix: `고비를 넘는 주인공에게는 무기가 필요해요. ${who}의 무기는 ${el0} 기운, 그리고 날마다 하는 작은 습관이에요.`,
+    people: `혼자 걷는 길은 없어요. 이 해 ${who} 곁에 나타날 사람들을 만나 볼게요.`,
+    money: '이제 주인공이 무엇으로 길을 열지, 일과 돈의 이야기예요.',
+    months: { text: `자, 이제 ${y.sajuYear}년의 달력을 한 장씩 넘겨 볼게요. 달은 절기가 바뀌는 날(입춘·경칩…)부터 시작해요.`, dropIntro: true },
+    fields: { text: '열두 달을 지나는 동안 분야마다 어떤 장면이 남는지, 한 번 더 모아 볼게요.', dropIntro: true },
+    close: `그리고 이야기의 끝, ${y.sajuYear}년 12월이에요.`,
+  };
+  const sagaSections = sagaOrder(sections.filter((x) => x.key !== 'brief'), ['open', 'hero', 'why', 'wind', 'risk', 'fix', 'people', 'money', 'months', 'fields', 'close'], BR);
+
+  return finish({ kind: 'year', saga: true, year: y.sajuYear, title: `${y.sajuYear}년 상세 운세`, sub: `${yearName(y.year.pillar)} · ${who}`, sections: sagaSections }, { year: y.sajuYear, now: ctx.nowYear ?? null }, ctx.skip || null);
 }
 
 /**
@@ -325,16 +346,16 @@ export function buildPremiumYear(ctx) {
  * 묻고 답하기 5개는 질문만 보이고 답은 흐림, 함께하기 좋은 달도 흐림
  */
 export function compatTeaser(rep) {
-  const sp = rep.sections.find((s) => s.key === 'spouse')?.blocks[0].paras[0] || '';
+  const sp = rep.sections.find((s) => s.key === 'spouse')?.blocks.find((b) => !b.bridge)?.paras[0] || '';
   const ss = sp.split(/(?<=[.])\s+/);
-  const qa = rep.sections.find((s) => s.key === 'qa')?.blocks.map((b) => ({ q: b.h, a: b.paras[0] })) || [];
-  const mo = rep.sections.find((s) => s.key === 'months')?.blocks[0].paras[0] || '';
+  const qa = rep.sections.find((s) => s.key === 'qa')?.blocks.filter((b) => !b.bridge).map((b) => ({ q: b.h, a: b.paras[0].startsWith(b.h) ? b.paras[0].slice(b.h.length).trim() : b.paras[0] })) || [];
+  const mo = rep.sections.find((s) => s.key === 'months')?.blocks.find((b) => !b.bridge)?.paras[0] || '';
   return { open: ss.slice(1, 2).join(' '), blur: ss.slice(2).join(' '), qa, months: mo };
 }
 
 /** 무료 책자 끝에서 보여 줄 맛보기: 첫 달 풀이 첫 두 문장(나머지는 흐리게) */
 export function premiumTeaser(rep) {
-  const b = rep.sections.find((s) => s.key === 'why')?.blocks[0] || rep.sections[1].blocks[0];
+  const b = rep.sections.find((s) => s.key === 'why')?.blocks.find((x) => !x.bridge) || rep.sections[1].blocks[0]; // v0.95 이어 주는 말 다음 문단부터
   const h = rep.sections.find((s) => s.key === 'why')?.h || b.h;
   // 무료 책자 앞머리가 2장 첫 문단을 이미 보여 주므로, 맛보기는 그다음 문단부터
   return { h, open: b.paras[1] || b.paras[0], blur: b.paras[2] || '' };
@@ -351,7 +372,7 @@ export function tarotBridge(rep, topic) {
   const field = TAROT_FIELD[topic] ?? null;
   const fsec = rep.sections.findIndex((s) => s.key === 'fields');
   const label = field ? FIELD_ORDER.find(([k]) => k === field)[1] : null;
-  const bi = field && fsec >= 0 ? rep.sections[fsec].blocks.findIndex((b) => b.h.startsWith(label)) : -1;
+  const bi = field && fsec >= 0 ? rep.sections[fsec].blocks.findIndex((b) => b.h?.startsWith(label)) : -1;
   if (bi >= 0) {
     const ps = rep.sections[fsec].blocks[bi].paras;
     // v0.94 이야기체로 문단이 합쳐졌으니 문장 단위로 찾음
@@ -365,7 +386,7 @@ export function tarotBridge(rep, topic) {
   }
   const ops = rep.sections.find((s) => s.key === 'open').blocks[0].paras; const open = ops.find((x) => x.includes('세 달은')) || ops[1];
   const msec = rep.sections.findIndex((s) => s.key === 'months');
-  const mb = Math.max(0, rep.sections[msec].blocks.findIndex((b) => b.h.includes('🌟')));
+  const mb = Math.max(0, rep.sections[msec].blocks.findIndex((b) => b.h?.includes('🌟')));
   return { field: null, label: '12달 흐름', sec: msec, block: mb, q: [
     { q: '흐름이 가장 좋은 세 달은?', a: open },
     { q: '마음에 걸린 일, 몇 월에 움직이면 좋을까?', a: rep.sections[msec].blocks[mb].paras[0] },
@@ -630,13 +651,25 @@ export function buildLifeReport(ctx) {
   const story = lifeStoryChapters({ saju, gyeok, gp: GP, daewoon, name, gender: ctx.gender, curAge, watch: natalWatch(saju) });
   const open = { key: 'open', h: `${who}께 · 나를 읽는 편지`, blocks: [{ paras: [
     lifeOpening(saju, who),
-    `${who}, 이 책은 ${who}가 어떤 사람인지, 왜 비슷한 고비가 반복되는지, 누구와 어떤 일을 할 때 잘 풀리는지, 그리고 무엇을 하고 무엇을 피하면 되는지를 알려 드려요.`.replace(`${who}가`, josa(who, '이/가')),
+    `이것은 ${josa(who, '을/를')} 주인공으로 한 평생의 이야기예요. 태어난 날의 여덟 글자가 빚은 장점과 약점, 지나온 10년과 지금 서 있는 계절, 앞으로 다가올 10년마다의 장면, 그리고 그 길에서 조심할 일과 힘이 되어 줄 사람·일·습관까지 처음부터 끝까지 이어서 들려 드릴게요. 여덟 글자 하나하나를 사주 용어로 짚은 풀이는 맨 뒤 부록에 있어요.`,
     `한 줄로 줄이면, ${josa(who, '은/는')} 「${DP.image}」의 바탕에 「${ilju.image}」의 모습을 가진 사람이에요. 가장 필요한 기운은 ${EL_NAME[saju.yongsin]} 기운이에요.`,
-    `바로 다음 「한눈에 정리」에 평생 할 일·피할 일·맞는 일을 모아 두었어요. 1장부터 8장까지는 그 이유와 방법, 그 뒤 부록에는 여덟 글자 하나하나를 사주 용어로 짚은 풀이가 있어요.`,
   ] }] };
   const appendix = sections.filter((x) => !['open', 'close'].includes(x.key)).map((x) => ({ ...x, key: `ap-${x.key}`, appendix: true, h: `부록 · ${x.h}` }));
   const close = lifeClosing(saju, who);
-  return finish({ kind: 'life', title: '평생 정통사주 종합', sub: `${ilju.name} · ${who}`, sections: [open, ...story, close, ...appendix] }, null, ctx.skip || null);
+  // v0.95 영웅 일대기: 타고난 나 → 약한 고리 → 지나온 10년·지금·다가올 10년 → 평생 조심할 일 → 동료 → 일 → 몸 → 습관 → 맺음
+  const BR = {
+    me: `이야기는 ${josa(who, '이/가')} 태어난 날에서 시작해요. 그날 하늘과 땅의 여덟 글자가 한 사람의 바탕을 빚었어요.`,
+    hard: `하지만 완벽한 주인공은 없어요. ${who}에게도 자꾸 같은 자리에서 걸려 넘어지는 약한 고리가 있어요.`,
+    seasons: `이제 ${josa(who, '이/가')} 걸어온 길과 앞으로 걸어갈 길을 10년씩 나눠 따라가 볼게요. 지나온 때, 지금, 그리고 다가올 때예요.`,
+    risk: `긴 길 위에서 ${josa(who, '이/가')} 평생 조심하면 좋은 것도 있어요.`,
+    people: `혼자 걷는 길은 없어요. ${who}의 길에 힘이 되어 줄 사람들이에요.`,
+    work: `이제 ${josa(who, '이/가')} 무엇으로 이름을 남길지, 일과 재물의 이야기예요.`,
+    body: '먼 길을 가려면 몸이 버텨 줘야 해요.',
+    fix: `마지막으로, 어느 계절이든 ${who}의 운을 좋게 해 줄 작은 습관들이에요.`,
+    close: '이야기를 덮기 전에, 한 가지만 기억해 주세요.',
+  };
+  const saga = sagaOrder([open, ...story.filter((x) => x.key !== 'brief'), close, ...appendix], ['open', 'me', 'hard', 'seasons', 'risk', 'people', 'work', 'body', 'fix', 'close'], BR);
+  return finish({ kind: 'life', saga: true, title: '평생 정통사주 종합', sub: `${ilju.name} · ${who}`, sections: saga }, null, ctx.skip || null);
 }
 
 // ======================================================================
@@ -705,7 +738,7 @@ export function buildCompatReport(ctx) {
   const sections = [];
   const DA = DAY_MASTER_PROFILE[me.dayMaster]; const DB = DAY_MASTER_PROFILE[friend.dayMaster];
   sections.push({ key: 'open', h: '열면서 · 두 사람의 궁합 한눈에', blocks: [{ paras: [
-    `${A}와 ${B}의 궁합은 ${c.score}점, 「${c.grade.label}」이에요. ${sentence(c.grade.desc)}`.replace(`${A}와`, josa(A, '과/와')),
+    `이 책은 ${josa(A, '과/와')} ${B}, 두 주인공이 함께 걸어갈 이야기예요. 두 사람의 궁합은 ${c.score}점, ${iyeyo(`「${c.grade.label}」`)}. ${sentence(c.grade.desc)}`,
     `점수는 네 가지를 더해 나왔어요. 타고난 기운(일간) ${c.parts.stem >= 0 ? '+' : ''}${c.parts.stem}, 생활 자리(일지) ${c.parts.day >= 0 ? '+' : ''}${c.parts.day}, 필요한 기운 채워 주기 +${c.parts.yong}, 띠 ${c.parts.ddi >= 0 ? '+' : ''}${c.parts.ddi}. 이 상세 풀이는 네 가지를 하나씩 풀고, 다툼이 생기는 장면과 푸는 말, 함께하기 좋은 달까지 짚어요.`,
   ] }] });
 
@@ -794,5 +827,21 @@ export function buildCompatReport(ctx) {
     '궁합은 정해진 성적표가 아니라 두 사람이 서로를 이해하는 지도예요. 점수가 높든 낮든, 서로의 다름을 알고 맞춰 가는 사이가 가장 좋은 궁합이에요.',
   ] }] });
 
-  return finish({ kind: 'compat', title: '궁합 상세', sub: `${A} × ${B}`, sections });
+  // v0.95 영웅 일대기: 두 주인공 → 끌림 → 함께 사는 리듬 → 서로 채우는 것 → 띠 → 짝의 기운 → 고비 → 사이마다 → 묻고 답하기 → 앞으로의 달 → 힘이 되는 것 → 맺음
+  const BR = {
+    nature: `이야기의 두 주인공, ${josa(A, '과/와')} ${B}부터 소개할게요.`,
+    stem: '두 사람이 처음 마주했을 때의 끌림은 타고난 기운에서 와요.',
+    day: '함께 지내는 날들의 리듬은 생활 자리에서 보여요.',
+    fill: '서로에게 무엇을 건네 줄 수 있는지 볼게요.',
+    ddi: '태어난 해의 띠도 두 사람 이야기에 한몫을 해요.',
+    spouse: '그리고 많은 사람이 가장 궁금해하는 대목, 두 사람 사이에 짝의 기운이 흐를까요?',
+    fight: '하지만 어떤 이야기에도 고비는 있어요. 두 사람이 부딪히는 장면과, 그때 꺼낼 한마디예요.',
+    sub: '연인으로, 친구로, 함께 일하는 사이로 만난다면 이야기는 조금씩 달라져요.',
+    qa: '두 사람이 자주 묻는 질문에 차례로 답해 볼게요.',
+    months: '이제 두 사람 앞에 펼쳐질 한 해를 달마다 넘겨 볼게요.',
+    together: '둘의 이야기에 힘을 보태 줄 것들도 있어요.',
+    close: '이야기의 끝에, 두 사람이 함께 해 볼 일이에요.',
+  };
+  const saga = sagaOrder(sections, ['open', 'nature', 'stem', 'day', 'fill', 'ddi', 'spouse', 'fight', 'sub', 'qa', 'months', 'together', 'close'], BR);
+  return finish({ kind: 'compat', saga: true, title: '궁합 상세', sub: `${A} × ${B}`, sections: saga });
 }

@@ -2600,3 +2600,9 @@ details.hero-pane:not([open]) { display: none; }
 details.hero-pane > summary { display: none; }
 details.hero-pane .fold-body { padding: 10px 12px 12px; }
 .hero-main .ki-card { margin-top: 14px; }
+
+/* v0.95 영웅 일대기: 장 제목 없이 한 편 — 장 사이 별 장식, 장을 여는 이어 주는 말 */
+.hj-orn { text-align: center; letter-spacing: .6em; color: var(--hj-red); opacity: .55; margin: 2.2em 0 1.4em; font-size: .85em; }
+.hj-sec.saga { margin-top: 0; }
+.hj-bridge p:first-child { font-weight: 600; }
+.bk-orn { text-align: center; letter-spacing: .6em; opacity: .5; margin: 1.2em 0 .8em; font-size: .85em; }
