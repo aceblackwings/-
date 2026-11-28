@@ -1,6 +1,6 @@
 // v0.78 쉬운 종합 풀이: 타로 「전체를 하나로」 · 이번 주 운세 창(좋은 날·조심할 날 + 놓치면/그냥 지나가면)
 import assert from 'node:assert/strict';
-import { readTarot, shuffleDeck, seededRng, TAROT_TOPICS, FULL_DECK, KID, KID_REV, plainTarot } from '../js/tarot.js';
+import { readTarot, shuffleDeck, seededRng, TAROT_TOPICS, FULL_DECK, KID, KID_REV, plainTarot, tarotSaga } from '../js/tarot.js';
 import { weekGuide, weekPlain } from '../js/flowstory.js';
 import { weekOf } from '../js/period.js';
 import { computeSaju } from '../js/saju.js';
@@ -24,6 +24,9 @@ t('타로 종합 풀이: 카드 제목(「~」의 기운) 나열 없이 흐름 �
         clean(`${w.flow} ${w.good.join(' ')} ${w.bad}. ${w.verdict}`, `${tp.key}/${spread}`);
         const plain = plainTarot(r); clean(plain, `plain ${tp.key}/${spread}`);
         assert.ok(plain.includes(r.answer) && plain.includes(r.act), '쉽게 말하면 한 문단에 결론과 오늘의 한 걸음까지');
+        // v0.95 이야기: 장면 → (세 장이면 지나온·지금·앞으로) → 고비 → 오늘의 한 걸음
+        const saga = tarotSaga(r); clean(saga.join(' '), `saga ${tp.key}/${spread}`);
+        assert.equal(saga.length, spread === 'one' ? 4 : 6); assert.ok(saga[0].includes(r.answer) && saga[saga.length - 1].includes('오늘의 한 걸음') && saga.join(' ').includes(w.bad));
       }
     }
   }

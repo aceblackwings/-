@@ -468,3 +468,23 @@ export function plainTarot(r) {
   const w = r.whole;
   return `${r.answer} ${w.flow} 그러니 지금은 「${w.focus}」에 마음을 두세요. ${w.good[0]}. ${w.good[1]}. 오늘의 한 걸음: ${r.act}.`;
 }
+
+// ======================================================================
+// v0.95(2026-11-28 사용자 「타로도 소설처럼, 과거·현재·미래와 조심할 점·앞으로 일어날 일까지 빠져들게」)
+// 카드를 뒤집는 장면 → (세 장) 지나온 장면 · 지금 · 앞으로의 장면, (한 장) 카드가 비추는 지금 → 고비 → 오늘의 한 걸음
+// ======================================================================
+import { prose } from './novel.js';
+const NAME = (c) => `「${c.card.name}」`;
+export function tarotSaga(r) {
+  const w = r.whole; const tp = FLOW[r.topic.key] ? r.topic.key : 'day';
+  const paras = [`카드 ${r.cards.length}장이 펼쳐지자, ${TOPIC_WORD[tp]}의 이야기가 시작돼요. ${r.answer}`];
+  if (r.cards.length === 3) {
+    const [a, b, c] = r.cards;
+    paras.push(`지나온 장면에는 ${NAME(a)} 카드가 놓였어요. 지금까지는 ${was(flowOf(tp, a))}. ${TRANS[a.card.tone][b.card.tone]}`);
+    paras.push(`가운데 ${NAME(b)} 카드는 지금을 비춰요. 그래서 지금은 ${josa(flowOf(tp, b), '에/에')} 서 있어요.`);
+    paras.push(`마지막 ${NAME(c)} 카드는 앞으로의 장면이에요. ${TRANS[b.card.tone][c.card.tone]} 앞으로는 ${josa(flowOf(tp, c), '으로/로')} 이어질 가능성이 커요.${c.reversed ? ' 다만 결과가 조금 천천히 오니 조급해하지 않는 것이 중요해요.' : ''}`);
+  } else paras.push(`${NAME(r.cards[0])} 카드가 지금을 비춰요. ${w.flow}`);
+  paras.push(`하지만 이 이야기에도 조심할 장면이 하나 있어요. ${w.bad}.`);
+  paras.push(`그러니 지금은 「${w.focus}」에 마음을 두세요. ${w.good[0]}. ${w.good[1]}. 이 이야기의 다음 장면은 오늘의 한 걸음에서 시작돼요. ${prose(`${r.act}.`)}`);
+  return paras;
+}

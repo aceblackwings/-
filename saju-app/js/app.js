@@ -44,7 +44,7 @@ import { tenGodProfile, pillarReadings, personSummary, natalWatch } from './nata
 import { growEquipped, fillOf, replaceCharm, pairType, fiveDone, elementsOwned, setUnlocked, boostRarity, offerUnlocked, offerValue, offerable, removeOffered, equipLine, charmKey, GROW_FULL, RARITY_KO as CC_RARITY_KO, TYPE_KO, OFFER_UNLOCK } from './charmcare.js';
 import { buildNote, markNote, weekStamps, stampRarity, AREA_CHARM, RARITY_KO, MONTH_KEY_NEED, monthStamps, STORY_STEPS, newStoryIndex, storiesOpen, buildStories } from './note.js';
 import { ELEMENT_LUCK } from './fortune.js';
-import { TAROT_TOPICS, TAROT_SPREADS, TAROT_SITU, shuffleDeck, readTarot, cardOf, ROMAN, markSeen, repeatLine, KID, KID_REV, plainTarot } from './tarot.js';
+import { TAROT_TOPICS, TAROT_SPREADS, TAROT_SITU, shuffleDeck, readTarot, cardOf, ROMAN, markSeen, repeatLine, KID, KID_REV, plainTarot, tarotSaga } from './tarot.js';
 import { fiveScores } from './todayfive.js';
 import { todayStory, setEmpathy, empathyReply } from './todaystory.js';
 import { plainText, yearize, EL_NAME } from './storybook.js';
@@ -3680,8 +3680,7 @@ function renderTarot() {
     const cardName = (c) => `${c.card.kind === 'major' ? `${ROMAN[c.card.num]}. ` : ''}${c.card.name} · ${c.card.title}`;
     body = `<p class="tr-guide">${r.topic.icon} 「${r.topic.ask}」${r.situ ? `<br><small>내 상황: ${r.situ.label}</small>` : ''}</p>
       <div class="tr-cards n${r.cards.length}">${r.cards.map((c) => `<div class="tr-card"><small class="tr-pos">${c.pos}</small>${tarotFace(c.card.key, c.reversed ? 'sleepy' : (c.card.mood || 'smile'), c.reversed)}<b>${cardName(c)}</b><small class="tr-kw">${c.keyword}</small></div>`).join('')}</div>
-      <p class="ts-why tr-plain"><span><b class="ts-plain">쉽게 말하면,</b> ${esc(plainTarot(r))}</span></p>
-      <section class="ts-tile watch ts-one"><h4>⚠️ 조심할 점</h4><p>${esc(w.bad)}.</p></section>
+      <div class="ts-why tr-plain tr-saga">${tarotSaga(r).map((x) => `<p>${esc(x)}</p>`).join('')}</div>
       ${(r.repeats || []).map((x) => `<p class="tr-repeat">${esc(x.line)}</p>`).join('')}
       <p class="muted tr-fold-guide">🃏 카드 설명이 궁금하면 눌러서 열어 보세요</p>
       ${r.cards.map((c) => { const rp = (r.repeats || []).find((x) => x.key === c.card.key); const k = KID[c.card.key] || ['', '']; return `<details class="tr-read">
