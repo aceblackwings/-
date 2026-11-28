@@ -346,10 +346,10 @@ export function buildPremiumYear(ctx) {
  * 묻고 답하기 5개는 질문만 보이고 답은 흐림, 함께하기 좋은 달도 흐림
  */
 export function compatTeaser(rep) {
-  const sp = rep.sections.find((s) => s.key === 'spouse')?.blocks[0].paras[0] || '';
+  const sp = rep.sections.find((s) => s.key === 'spouse')?.blocks.find((b) => !b.bridge)?.paras[0] || '';
   const ss = sp.split(/(?<=[.])\s+/);
-  const qa = rep.sections.find((s) => s.key === 'qa')?.blocks.map((b) => ({ q: b.h, a: b.paras[0] })) || [];
-  const mo = rep.sections.find((s) => s.key === 'months')?.blocks[0].paras[0] || '';
+  const qa = rep.sections.find((s) => s.key === 'qa')?.blocks.filter((b) => !b.bridge).map((b) => ({ q: b.h, a: b.paras[0].startsWith(b.h) ? b.paras[0].slice(b.h.length).trim() : b.paras[0] })) || [];
+  const mo = rep.sections.find((s) => s.key === 'months')?.blocks.find((b) => !b.bridge)?.paras[0] || '';
   return { open: ss.slice(1, 2).join(' '), blur: ss.slice(2).join(' '), qa, months: mo };
 }
 
@@ -738,7 +738,7 @@ export function buildCompatReport(ctx) {
   const sections = [];
   const DA = DAY_MASTER_PROFILE[me.dayMaster]; const DB = DAY_MASTER_PROFILE[friend.dayMaster];
   sections.push({ key: 'open', h: '열면서 · 두 사람의 궁합 한눈에', blocks: [{ paras: [
-    `${A}와 ${B}의 궁합은 ${c.score}점, 「${c.grade.label}」이에요. ${sentence(c.grade.desc)}`.replace(`${A}와`, josa(A, '과/와')),
+    `이 책은 ${josa(A, '과/와')} ${B}, 두 주인공이 함께 걸어갈 이야기예요. 두 사람의 궁합은 ${c.score}점, ${iyeyo(`「${c.grade.label}」`)}. ${sentence(c.grade.desc)}`,
     `점수는 네 가지를 더해 나왔어요. 타고난 기운(일간) ${c.parts.stem >= 0 ? '+' : ''}${c.parts.stem}, 생활 자리(일지) ${c.parts.day >= 0 ? '+' : ''}${c.parts.day}, 필요한 기운 채워 주기 +${c.parts.yong}, 띠 ${c.parts.ddi >= 0 ? '+' : ''}${c.parts.ddi}. 이 상세 풀이는 네 가지를 하나씩 풀고, 다툼이 생기는 장면과 푸는 말, 함께하기 좋은 달까지 짚어요.`,
   ] }] });
 
@@ -827,5 +827,21 @@ export function buildCompatReport(ctx) {
     '궁합은 정해진 성적표가 아니라 두 사람이 서로를 이해하는 지도예요. 점수가 높든 낮든, 서로의 다름을 알고 맞춰 가는 사이가 가장 좋은 궁합이에요.',
   ] }] });
 
-  return finish({ kind: 'compat', title: '궁합 상세', sub: `${A} × ${B}`, sections });
+  // v0.95 영웅 일대기: 두 주인공 → 끌림 → 함께 사는 리듬 → 서로 채우는 것 → 띠 → 짝의 기운 → 고비 → 사이마다 → 묻고 답하기 → 앞으로의 달 → 힘이 되는 것 → 맺음
+  const BR = {
+    nature: `이야기의 두 주인공, ${josa(A, '과/와')} ${B}부터 소개할게요.`,
+    stem: '두 사람이 처음 마주했을 때의 끌림은 타고난 기운에서 와요.',
+    day: '함께 지내는 날들의 리듬은 생활 자리에서 보여요.',
+    fill: '서로에게 무엇을 건네 줄 수 있는지 볼게요.',
+    ddi: '태어난 해의 띠도 두 사람 이야기에 한몫을 해요.',
+    spouse: '그리고 많은 사람이 가장 궁금해하는 대목, 두 사람 사이에 짝의 기운이 흐를까요?',
+    fight: '하지만 어떤 이야기에도 고비는 있어요. 두 사람이 부딪히는 장면과, 그때 꺼낼 한마디예요.',
+    sub: '연인으로, 친구로, 함께 일하는 사이로 만난다면 이야기는 조금씩 달라져요.',
+    qa: '두 사람이 자주 묻는 질문에 차례로 답해 볼게요.',
+    months: '이제 두 사람 앞에 펼쳐질 한 해를 달마다 넘겨 볼게요.',
+    together: '둘의 이야기에 힘을 보태 줄 것들도 있어요.',
+    close: '이야기의 끝에, 두 사람이 함께 해 볼 일이에요.',
+  };
+  const saga = sagaOrder(sections, ['open', 'nature', 'stem', 'day', 'fill', 'ddi', 'spouse', 'fight', 'sub', 'qa', 'months', 'together', 'close'], BR);
+  return finish({ kind: 'compat', saga: true, title: '궁합 상세', sub: `${A} × ${B}`, sections: saga });
 }

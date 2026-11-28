@@ -5824,8 +5824,7 @@ function compatResultHTML(fr, idx) {
   return `<div class="card cp-result">
     <div class="compat-stage cp-small">${svg}</div>
     <h3 style="margin:10px 0 4px;color:${c.grade.color}">${c.grade.label} · ${c.score}점</h3>
-    <p class="ts-why cp-story"><span>${esc(story.para)}</span></p>
-    <section class="ts-tile watch ts-one cp-watch"><h4>⚠️ 조심할 점</h4><p>${esc(story.watch)}</p></section>
+    <div class="ts-why cp-story cp-saga">${story.paras.map((x) => `<p>${esc(x)}</p>`).join('')}</div>
     <div class="cp-offer">${compatOfferHTML(fr)}</div>
     <div class="cp-acts">
       <button class="primary" type="button" data-story="compat">📸 궁합 카드 스토리 공유</button>

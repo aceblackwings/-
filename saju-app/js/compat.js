@@ -226,15 +226,14 @@ function compatWatch(c) {
 export function compatStory(c, { me = '', friend = '', meAnimal = '', friendAnimal = '' } = {}) {
   const who = `${me ? josa(me, '과/와') : '나와'} ${friend || '상대'}`;
   const best = Object.entries(c.sub).reduce((a, b) => (b[1] > a[1] ? b : a));
-  const para = [
-    `${who}의 궁합은 ${c.score}점, ${iyeyo(`「${c.grade.label}」`)}. ${GRADE_PLAIN[c.grade.key]}`,
-    STEM_PLAIN[c.stem.type],
-    dayPlain(c.day),
-    yongPlain(c.complement),
-    ddiPlain(c.branch, meAnimal, friendAnimal),
-    `연인·친구·함께 일하는 사이 가운데에서는 ${josa(SUB_KO[best[0]], '으로/로')} 지낼 때 가장 잘 맞아요(${best[1]}점).`,
-    c.todayLine,
-    `${c.tip}`,
-  ].filter(Boolean).join(' ');
-  return { para, watch: compatWatch(c) };
+  const watch = compatWatch(c);
+  // v0.95(2026-11-28 사용자 「궁합도 소설처럼 빠져들게」): 두 주인공의 짧은 이야기 — 만남 → 끌림·생활 → 서로 채우는 것 → 고비 → 지금과 앞으로
+  const paras = [
+    `이것은 ${who}, 두 사람이 함께 쓰는 이야기예요.${meAnimal && friendAnimal ? ` ${meAnimal}띠와 ${friendAnimal}띠, 서로 다른 여덟 글자를 품고 태어난 두 사람이 만났어요.` : ''} 두 사람의 궁합은 ${c.score}점, ${iyeyo(`「${c.grade.label}」`)}. ${GRADE_PLAIN[c.grade.key]}`,
+    [STEM_PLAIN[c.stem.type], dayPlain(c.day)].filter(Boolean).join(' '),
+    [yongPlain(c.complement), ddiPlain(c.branch, meAnimal, friendAnimal)].filter(Boolean).join(' '),
+    `하지만 어떤 이야기에도 고비는 하나쯤 있어요. ${watch}`,
+    `지금 두 사람은 연인·친구·함께 일하는 사이 가운데 ${josa(SUB_KO[best[0]], '으로/로')} 지낼 때 가장 잘 맞아요(${best[1]}점). ${c.todayLine} 다음 장면을 더 좋게 바꾸는 한 걸음은 이거예요. ${c.tip}`,
+  ].filter(Boolean);
+  return { paras, para: paras.join(' '), watch };
 }
