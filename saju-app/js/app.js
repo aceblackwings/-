@@ -780,7 +780,7 @@ function sajuStoryHTML() {
   const P = (t) => `<p>${esc(plainText(t))}</p>`;
   return `<article class="card sj-story"><h3>📖 쉽게 읽는 나</h3>
     <p class="bk-hook">${esc(plainText(st.hook))}</p>
-    ${[...st.blocks, st.hard, ...st.more].map((b) => { const n = novelBlock({ ...b, h: plainText(b.h), paras: b.paras.map((x) => plainText(x)) }); return `${/^\d+장/.test(n.h) ? `<h4>${esc(n.h)}</h4>` : ''}${n.paras.map((x) => `<p>${esc(x)}</p>`).join('')}`; }).join('')}
+    ${[...st.blocks, st.hard, ...st.more].map((b) => { const n = novelBlock({ ...b, h: plainText(b.h), paras: b.paras.map((x) => plainText(x)) }); const br = st.bridges?.[b.key]; return `${br ? `<p class="bk-orn" aria-hidden="true">✦ ✦ ✦</p><p class="bk-bridge"><b>${esc(plainText(br))}</b></p>` : ''}${n.paras.map((x) => `<p>${esc(x)}</p>`).join('')}`; }).join('')}
     <p class="bk-cliff">${esc(plainText(st.cliff))}</p>
   </article>`;
 }

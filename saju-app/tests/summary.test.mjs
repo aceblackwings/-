@@ -66,10 +66,10 @@ t('정통사주 요약판(쉽게 읽는 나): 2천~4천 자 · 결론 블록(조
     assert.deepEqual(josaProblems(sumTexts.join('\n')).map((x) => x.text), []);
   }
 });
-t('skip 없이 부르면 예전 상세판 그대로(한눈에 정리 포함)', () => {
+t('skip 없이 불러도 v0.95부터 한 편의 이야기(한눈에 정리 없이)', () => {
   const p = PEOPLE[0]; const gk = analyzeGyeok(p.s);
   const a = buildLifeReport({ saju: p.s, gyeok: gk, daewoon: computeDaewoon(p.s, p.g), name: '은하', gender: p.g, nowYear: 2026 });
-  assert.ok(a.sections.some((s) => s.key === 'brief')); assert.ok(!a.summarized);
+  assert.ok(a.saga && !a.sections.some((s) => s.key === 'brief')); assert.ok(!a.summarized);
 });
 
 const HANJA = /[㐀-鿿]/;

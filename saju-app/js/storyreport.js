@@ -287,7 +287,7 @@ export function lifeStoryChapters(ctx) {
     { h: '🌳 타고난 성향', paras: [`${josa(who, '은/는')} ${DM_STORY[saju.dayMaster]}`, `${GROUP_HEAR[gi]} 사주에 「${top.mean}」이 가장 많아서(${top.pct}%) 그래요. ${top.strong}`] },
     { h: '🌼 태어난 날이 말해 주는 나', paras: (() => { const ij = buildIlju(saju); return [ij.paras.personality, `사랑할 때: ${ij.paras.love}`, `일할 때: ${ij.paras.work}`]; })() },
     { h: '👀 주변 사람이 보는 나', paras: [observer(gi, who, '')] },
-    { h: '🪞 남들은 모르는 속마음', paras: [`${GOD_TALE[GROUP_REP_HARD[gi]].feel.replace(/^요즘 /, '')} 이런 마음이 자주 든다면, 그건 ${who}의 사주가 그렇게 생겼기 때문이에요. 나쁜 성질이 아니라, 2~3장의 방법대로 다루면 장점이 되는 성질이에요.`, ...(gp ? [`${who}의 타고난 그릇은 「${gp.title}」이에요. 강점은 ${gp.strengths.slice(0, 2).join(', ')}.`] : [])] },
+    { h: '🪞 남들은 모르는 속마음', paras: [`${GOD_TALE[GROUP_REP_HARD[gi]].feel.replace(/^요즘 /, '')} 이런 마음이 자주 든다면, 그건 ${who}의 사주가 그렇게 생겼기 때문이에요. 나쁜 성질이 아니라, 뒤에서 이야기할 방법대로 다루면 장점이 되는 성질이에요.`, ...(gp ? [`${who}의 타고난 그릇은 「${gp.title}」이에요. 강점은 ${gp.strengths.slice(0, 2).join(', ')}.`] : [])] },
   ] });
 
   const hard = [];
@@ -390,8 +390,7 @@ export function lifeOpening(saju, who) {
 export function lifeClosing(saju, who) {
   const yong = saju.yongsin;
   return { key: 'close', h: '맺음 · 정리', blocks: [{ paras: [
-    `정리하면, 점수가 높은 10년에는 미뤄 둔 큰 목표를 시작하고, 점수가 낮은 10년에는 새 일을 줄이고 실력과 건강을 다지세요. 어느 때든 ${josa(elWord(yong), '을/를')} 곁에 두는 8장의 습관이 도움이 돼요.`,
-    `해마다 생일 무렵에 이 책 맨 앞의 「한눈에 정리」를 다시 열어, 할 일을 지키고 있는지 확인해 보세요.`,
+    `정리하면, 점수가 높은 10년에는 미뤄 둔 큰 목표를 시작하고, 점수가 낮은 10년에는 새 일을 줄이고 실력과 건강을 다지세요. 어느 때든 ${josa(elWord(yong), '을/를')} 곁에 두는 습관이 도움이 돼요.`,
   ] }] };
 }
 const LOVE_SOLO = [
@@ -470,9 +469,20 @@ export function sajuStory(ctx) {
     hook: lifeOpening(ctx.saju, who),
     brief: ch.find((s) => s.key === 'brief'),
     blocks: me.blocks.filter((b) => !b.cliff),
-    hard: { h: hard.h, paras: hard.blocks[0].paras.slice(0, 2) },
+    hard: { key: 'hard', h: hard.h, paras: hard.blocks[0].paras.slice(0, 2) },
     more: lifeSummaryMore(ch),
-    cliff: `여기까지가 ${josa(who, '을/를')} 한눈에 보는 요약이에요. 왜 그런지에 대한 이유, 지나온 10년과 앞날의 장면, 사주 글자로 본 근거는 맨 아래 「자세히 보기」에서 이어서 볼 수 있어요.`,
+    // v0.95 영웅 일대기(무료 예고편): 장 제목 대신 이어 주는 말 한 줄(상세판의 이어 주는 말과는 다른 글)
+    bridges: {
+      hard: `그런데 이야기 속 영웅에게도 약한 고리가 있듯, ${who}에게도 자꾸 같은 자리에서 걸리는 고비가 있어요.`,
+      risk: `그래서 ${josa(who, '은/는')} 평생 이것만은 조심하면 좋아요.`,
+      people: `다행히 ${who}의 길에는 힘이 되어 줄 사람들이 있어요.`,
+      body: '먼 길을 걸으려면 몸부터 챙겨야 하지요.',
+      work: `그리고 ${josa(who, '이/가')} 가장 빛나는 일은 이런 쪽이에요.`,
+      now: `지금 ${josa(who, '은/는')} 인생의 이런 계절을 지나고 있어요.`,
+      bring: '어느 계절이든 운을 끌어오는 방법이 있어요.',
+      goal: '마지막으로, 평생 품고 갈 한 줄이에요.',
+    },
+    cliff: `${who}의 이야기는 여기서 잠시 숨을 골라요. 왜 그런 사람이 되었는지, 지나온 10년과 다가올 10년마다 어떤 장면이 기다리는지, 그리고 여덟 글자로 본 근거는 맨 아래 「자세히 보기」에서 이어져요.`,
   };
 }
 
@@ -485,15 +495,15 @@ function lifeSummaryMore(ch) {
   const blocks = (k) => (sec(k)?.blocks || []).filter((b) => !b.cliff);
   const pick = (k, test, n = 9) => blocks(k).filter((b) => test(b.h || '')).map((b) => ({ h: b.h, paras: b.paras.slice(0, n) }));
   const out = [];
-  const risk = blocks('risk'); if (risk.length) out.push({ h: sec('risk').h, paras: risk.flatMap((b) => b.paras) });
+  const risk = blocks('risk'); if (risk.length) out.push({ key: 'risk', h: sec('risk').h, paras: risk.flatMap((b) => b.paras) });
   const love = pick('people', (h) => h.startsWith('💗'), 1); const helper = pick('people', (h) => h.startsWith('🤝'));
-  if (love.length || helper.length) out.push({ h: sec('people').h, paras: [...love, ...helper].flatMap((b) => b.paras) });
-  const body = blocks('body')[0]; if (body) out.push({ h: sec('body').h, paras: body.paras.slice(0, 1) });
+  if (love.length || helper.length) out.push({ key: 'people', h: sec('people').h, paras: [...love, ...helper].flatMap((b) => b.paras) });
+  const body = blocks('body')[0]; if (body) out.push({ key: 'body', h: sec('body').h, paras: body.paras.slice(0, 1) });
   const earn = pick('work', (h) => h.startsWith('💼'), 1); const rule = pick('work', (h) => h.startsWith('🧭'));
-  if (earn.length || rule.length) out.push({ h: sec('work').h, paras: [...earn, ...rule].flatMap((b) => b.paras) });
-  const now = pick('seasons', (h) => h.startsWith('지금')); if (now.length) out.push({ h: `⏳ ${now[0].h.replace(/\s*🌟/, '')}`, paras: now[0].paras });
-  const bring = pick('fix', (h) => h.startsWith('🌱')); if (bring.length) out.push({ h: bring[0].h, paras: bring[0].paras });
-  const goal = pick('fix', (h) => h.startsWith('🎯')); if (goal.length) out.push({ h: goal[0].h, paras: goal[0].paras });
+  if (earn.length || rule.length) out.push({ key: 'work', h: sec('work').h, paras: [...earn, ...rule].flatMap((b) => b.paras) });
+  const now = pick('seasons', (h) => h.startsWith('지금')); if (now.length) out.push({ key: 'now', h: `⏳ ${now[0].h.replace(/\s*🌟/, '')}`, paras: now[0].paras });
+  const bring = pick('fix', (h) => h.startsWith('🌱')); if (bring.length) out.push({ key: 'bring', h: bring[0].h, paras: bring[0].paras });
+  const goal = pick('fix', (h) => h.startsWith('🎯')); if (goal.length) out.push({ key: 'goal', h: goal[0].h, paras: goal[0].paras });
   return out;
 }
 

@@ -69,6 +69,8 @@ function finish(rep, yr = null, skip = null) {
   let out = dedupeReport({ ...rep, sub: P(rep.sub), sections }, skip ? skip.map((t) => P(t)) : []);
   if (skip) out = mendChapters(sections, out);
   out = dedupeReport(novelize(out), skip ? skip.map((t) => P(t)) : []); // v0.94 소설처럼 이어 읽히게(번호·목록·작은 제목 → 이어지는 문장) · 목록이 문장이 되며 같아진 문장은 한 번만
+  // v0.95 영웅 일대기: 요약판과 겹쳐 본문이 다 빠진 장면은 이어 주는 말만 남지 않게 통째로 뺌
+  if (out.saga) out.sections = out.sections.filter((s) => !s.saga || s.key === 'open' || s.blocks.some((b) => !b.bridge && b.paras.join('').trim()));
   out.summarized = !!skip;
   out.toc = tocOf(out); out.chars = charCount(out);
   return out;
@@ -649,13 +651,25 @@ export function buildLifeReport(ctx) {
   const story = lifeStoryChapters({ saju, gyeok, gp: GP, daewoon, name, gender: ctx.gender, curAge, watch: natalWatch(saju) });
   const open = { key: 'open', h: `${who}께 · 나를 읽는 편지`, blocks: [{ paras: [
     lifeOpening(saju, who),
-    `${who}, 이 책은 ${who}가 어떤 사람인지, 왜 비슷한 고비가 반복되는지, 누구와 어떤 일을 할 때 잘 풀리는지, 그리고 무엇을 하고 무엇을 피하면 되는지를 알려 드려요.`.replace(`${who}가`, josa(who, '이/가')),
+    `이것은 ${josa(who, '을/를')} 주인공으로 한 평생의 이야기예요. 태어난 날의 여덟 글자가 빚은 장점과 약점, 지나온 10년과 지금 서 있는 계절, 앞으로 다가올 10년마다의 장면, 그리고 그 길에서 조심할 일과 힘이 되어 줄 사람·일·습관까지 처음부터 끝까지 이어서 들려 드릴게요. 여덟 글자 하나하나를 사주 용어로 짚은 풀이는 맨 뒤 부록에 있어요.`,
     `한 줄로 줄이면, ${josa(who, '은/는')} 「${DP.image}」의 바탕에 「${ilju.image}」의 모습을 가진 사람이에요. 가장 필요한 기운은 ${EL_NAME[saju.yongsin]} 기운이에요.`,
-    `바로 다음 「한눈에 정리」에 평생 할 일·피할 일·맞는 일을 모아 두었어요. 1장부터 8장까지는 그 이유와 방법, 그 뒤 부록에는 여덟 글자 하나하나를 사주 용어로 짚은 풀이가 있어요.`,
   ] }] };
   const appendix = sections.filter((x) => !['open', 'close'].includes(x.key)).map((x) => ({ ...x, key: `ap-${x.key}`, appendix: true, h: `부록 · ${x.h}` }));
   const close = lifeClosing(saju, who);
-  return finish({ kind: 'life', title: '평생 정통사주 종합', sub: `${ilju.name} · ${who}`, sections: [open, ...story, close, ...appendix] }, null, ctx.skip || null);
+  // v0.95 영웅 일대기: 타고난 나 → 약한 고리 → 지나온 10년·지금·다가올 10년 → 평생 조심할 일 → 동료 → 일 → 몸 → 습관 → 맺음
+  const BR = {
+    me: `이야기는 ${josa(who, '이/가')} 태어난 날에서 시작해요. 그날 하늘과 땅의 여덟 글자가 한 사람의 바탕을 빚었어요.`,
+    hard: `하지만 완벽한 주인공은 없어요. ${who}에게도 자꾸 같은 자리에서 걸려 넘어지는 약한 고리가 있어요.`,
+    seasons: `이제 ${josa(who, '이/가')} 걸어온 길과 앞으로 걸어갈 길을 10년씩 나눠 따라가 볼게요. 지나온 때, 지금, 그리고 다가올 때예요.`,
+    risk: `긴 길 위에서 ${josa(who, '이/가')} 평생 조심하면 좋은 것도 있어요.`,
+    people: `혼자 걷는 길은 없어요. ${who}의 길에 힘이 되어 줄 사람들이에요.`,
+    work: `이제 ${josa(who, '이/가')} 무엇으로 이름을 남길지, 일과 재물의 이야기예요.`,
+    body: '먼 길을 가려면 몸이 버텨 줘야 해요.',
+    fix: `마지막으로, 어느 계절이든 ${who}의 운을 좋게 해 줄 작은 습관들이에요.`,
+    close: '이야기를 덮기 전에, 한 가지만 기억해 주세요.',
+  };
+  const saga = sagaOrder([open, ...story.filter((x) => x.key !== 'brief'), close, ...appendix], ['open', 'me', 'hard', 'seasons', 'risk', 'people', 'work', 'body', 'fix', 'close'], BR);
+  return finish({ kind: 'life', saga: true, title: '평생 정통사주 종합', sub: `${ilju.name} · ${who}`, sections: saga }, null, ctx.skip || null);
 }
 
 // ======================================================================
