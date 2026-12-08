@@ -21,9 +21,12 @@ export const SERVICE = { name: '12지신 강림', effective: '2026-11-18' }; // 
 export const PAY = {
   // 토스페이먼츠 「API 개별 연동 키」의 클라이언트 키(test_ck_… 또는 live_ck_…). 공개되어도 되는 키.
   // 비어 있으면 체험판(결제 없이 만들어짐). test_ 키면 시험 결제, live_ 키면 실제 결제.
-  // 2026-11-13 실제 결제 키(내 상점 「라이브」 API 개별 연동 키). 시크릿 키는 Cloudflare TOSS_SECRET_KEY = live_sk_(짝이 맞아야 결제됨)
+  // 2026-12-08 토스 심사 중에는 내 상점 「테스트」 API 개별 연동 키를 쓴다.
+  //   라이브 키는 승인 전이라 결제창이 「업체 사정으로 결제 일시 중지」(코드 2003)로 바로 닫혀 미비 사항(결제창 연동)이 나옴.
+  //   승인 뒤 아래 라이브 키로 되돌리고, Cloudflare TOSS_SECRET_KEY 도 live_sk_ 로 맞춘다(짝이 맞아야 결제됨).
+  // 라이브 키(내 상점): live_ck_c19xYLanYqVhbcHhjpj0hO3F8rnOqjoGzV
   // 예전 시험 키(개발 연동 체험 상점): test_ck_c19xYFfpjVOLeLnQni4XnWJs86ym6kml8g
-  tossClientKey: 'live_ck_c19xYLanYqVhbcHhjpj0hO3F8rnOqjoGzV',
+  tossClientKey: 'test_ck_c19xYLahrjJ7zPcAAm0mT0yOonV5fkbGaz',
   confirmUrl: '/api/pay/confirm', // 결제 승인 함수 (functions/api/pay/confirm.js)
   sdk: 'https://js.tosspayments.com/v2/standard',
   // v0.93(2026-11-26 사용자 「토스 심사가 끝날 때까지 990원·2,900원을 누르면 운세를 바로 볼 수 있게, 승인되면 적용」):
