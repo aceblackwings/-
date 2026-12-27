@@ -3,6 +3,7 @@ import { writeFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { BIZ, PAY, payMode, missingBiz } from '../js/site.js';
+import { sitemapWith } from './blog_pages.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const todo = [];
@@ -16,7 +17,7 @@ if (BIZ.domain) {
   const base = BIZ.domain.replace(/\/$/, '');
   const pages = ['', 'legal/shop.html', 'legal/terms.html', 'legal/privacy.html', 'legal/refund.html', 'legal/free.html', ...readdirSync(join(root, 'unse/2027')).filter((f) => f.endsWith('.html')).map((f) => `unse/2027/${f}`)];
   const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map((p) => `  <url><loc>${base}/${p}</loc></url>`).join('\n')}\n</urlset>\n`;
-  writeFileSync(join(root, 'sitemap.xml'), xml);
+  writeFileSync(join(root, 'sitemap.xml'), sitemapWith(xml));
   console.log(`sitemap.xml 만듦(${pages.length}쪽) — robots.txt 끝에 「Sitemap: ${base}/sitemap.xml」 한 줄을 넣어 주세요`);
 }
 console.log(todo.length ? `출시 전에 채울 것 ${todo.length}가지:\n${todo.map((t) => ` - ${t}`).join('\n')}` : '출시 준비 값이 모두 채워졌어요.');
