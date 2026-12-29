@@ -11,6 +11,8 @@ if (miss.length) todo.push(`js/site.js BIZ에 빈 값: ${miss.join(', ')}`);
 const mode = payMode(PAY);
 if (mode === 'trial') todo.push('js/site.js PAY.tossClientKey가 비어 있음 → 지금은 체험판(결제 없이 만들어짐)');
 if (mode === 'test') todo.push('시험 결제 키(test_ck_)가 들어 있음 → 정식 공개 전 live_ck_ 키로 바꾸고, 호스팅 환경 변수 TOSS_SECRET_KEY도 live_sk_로');
+if (PAY.tossClientKey.startsWith('live_ck_c19xYLanYqVh')) todo.push('js/site.js의 라이브 키가 11-13에 받은 옛 키(결제창 코드 2003) → q_o12jisowz5 상점의 live_ck_ 키로 교체');
+if (PAY.freeReports) todo.push('js/site.js PAY.freeReports가 true → 유료 풀이가 결제 없이 열림');
 if (mode === 'live') console.log('실제 결제 키(live_ck_) 사용 중 — 호스팅 환경 변수 TOSS_SECRET_KEY도 live_sk_인지 꼭 확인(짝이 다르면 결제 승인이 실패해요)');
 if (BIZ.domain) {
   const base = BIZ.domain.replace(/\/$/, '');

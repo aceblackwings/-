@@ -167,6 +167,8 @@ ok('v0.71.1 결제 취소·뒤로 가기 안내가 창 위·의식 창 안에 �
   const ipadDesk = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Version/17.0 Safari/605.1.15';
   assert.deepEqual(easyPayOrder(android), ['NAVERPAY', 'KAKAOPAY', 'SAMSUNGPAY', 'TOSSPAY']);
   assert.deepEqual(easyPayOrder(iphone), ['NAVERPAY', 'KAKAOPAY', 'APPLEPAY', 'TOSSPAY']);
+  assert.deepEqual(easyPayOrder(android, 0, ['NAVERPAY']), ['NAVERPAY'], '계약된 간편결제만');
+  assert.deepEqual(easyPayOrder(iphone, 5, []), []);
   assert.equal(isAppleDevice(ipadDesk, 5), true, '데스크톱 모드 아이패드'); assert.equal(isAppleDevice(ipadDesk, 0), false, '맥 컴퓨터');
   for (const c of ['NAVERPAY', 'KAKAOPAY', 'SAMSUNGPAY', 'APPLEPAY', 'TOSSPAY']) assert.ok(EASY_PAYS[c].label, `${c} 이름`);
   const o = makeOrder('life', { wish: '비밀 소원' }, 1794000000000);

@@ -55,8 +55,10 @@ export const EASY_PAYS = {
   TOSSPAY: { label: '토스페이' },
 };
 export const isAppleDevice = (ua = '', touch = 0) => /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/i.test(ua) && touch > 1);
-export function easyPayOrder(ua = '', touch = 0) {
-  return ['NAVERPAY', 'KAKAOPAY', isAppleDevice(ua, touch) ? 'APPLEPAY' : 'SAMSUNGPAY', 'TOSSPAY'];
+/** allowed = 계약된 간편결제 코드 목록(site.js PAY.easyPays). 없으면 모두 */
+export function easyPayOrder(ua = '', touch = 0, allowed = null) {
+  const all = ['NAVERPAY', 'KAKAOPAY', isAppleDevice(ua, touch) ? 'APPLEPAY' : 'SAMSUNGPAY', 'TOSSPAY'];
+  return allowed ? all.filter((c) => allowed.includes(c)) : all;
 }
 
 /** 토스 결제 요청 값 — 이름·생년월일은 넣지 않는다. easyPay를 주면 그 간편결제 창을 바로 연다 */

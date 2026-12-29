@@ -2445,6 +2445,7 @@ body:has(> .evo-modal, > .reveal-modal, > .hj-reader) { overflow: hidden; }
 .hj-pay .cp-ez { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
 .hj-pay .cp-ez-b { min-height: 52px; border-radius: 14px; border: 1.5px solid #2f3e5c; background: #fffdf8; color: #2b2420; font-weight: 700; font-size: 1rem; cursor: pointer; }
 .hj-pay .cp-ez-b:active { transform: translateY(1px); }
+.hj-pay .cp-ez-b:only-child { grid-column: 1 / -1; }
 .hj-pay .cp-ez-b:disabled { opacity: 0.55; }
 .hj-pay .cp-card { font-size: 0.92rem; }
 

@@ -21,19 +21,15 @@ export const SERVICE = { name: '12지신 강림', effective: '2026-11-18' }; // 
 export const PAY = {
   // 토스페이먼츠 「API 개별 연동 키」의 클라이언트 키(test_ck_… 또는 live_ck_…). 공개되어도 되는 키.
   // 비어 있으면 체험판(결제 없이 만들어짐). test_ 키면 시험 결제, live_ 키면 실제 결제.
-  // 2026-12-08 토스 심사 중에는 결제창이 열려 보이도록 시험 키를 쓴다.
-  //   라이브 키와 내 상점 테스트 키(test_ck_c19xYLahrjJ7zPcAAm0mT0yOonV5fkbGaz)는 둘 다 승인 전이라
-  //   결제창이 「업체 사정으로 결제 일시 중지」(코드 2003)로 바로 닫혀 미비 사항(결제창 연동)이 나옴.
-  //   그래서 결제창이 실제로 열리는 개발 연동 체험 상점 키를 둔다(시험 결제, 돈 안 나감).
-  //   승인 뒤 아래 라이브 키로 되돌리고, Cloudflare TOSS_SECRET_KEY 도 live_sk_ 로 맞춘다(짝이 맞아야 결제됨).
-  // 라이브 키(내 상점): live_ck_c19xYLanYqVhbcHhjpj0hO3F8rnOqjoGzV
-  tossClientKey: 'test_ck_c19xYFfpjVOLeLnQni4XnWJs86ym6kml8g',
+  // 2026-12-26 사용자가 보내 준 라이브 키(11-13에 받은 옛 키 live_ck_c19xYLan…는 결제창이 코드 2003으로 닫혀 교체).
+  //   Cloudflare TOSS_SECRET_KEY 도 같은 상점(q_o12jisowz5)의 live_sk_ 여야 결제가 승인된다.
+  tossClientKey: 'live_ck_c19xZbxoK87FddpEpSK1u5Mht1cK7mlQna',
   confirmUrl: '/api/pay/confirm', // 결제 승인 함수 (functions/api/pay/confirm.js)
   sdk: 'https://js.tosspayments.com/v2/standard',
-  // v0.93(2026-11-26 사용자 「토스 심사가 끝날 때까지 990원·2,900원을 누르면 운세를 바로 볼 수 있게, 승인되면 적용」):
-  // true = 앱 안 「자세히 보기」 버튼이 결제 없이 바로 열림(구매 기록은 남기지 않음). 상품 안내의 「결제창 보기」(?buy=)는 심사용으로 결제 창 그대로.
-  // 토스 승인 뒤 false로 바꾸면 다시 결제.
-  freeReports: true,
+  // true = 「자세히 보기」가 결제 없이 열림(토스 심사 기간에만 썼음). false = 결제해야 열림
+  freeReports: false,
+  // 토스 계약에 들어 있는 간편결제만 버튼으로 보인다. 승인되면 여기에 더한다: KAKAOPAY · TOSSPAY · SAMSUNGPAY · APPLEPAY
+  easyPays: ['NAVERPAY'],
 };
 
 /** v0.74 구글 플레이 앱(Capacitor) 안에서 열렸는지. 앱 1차(A안)는 유료 부적·등불·결제를 모두 숨긴다(스토어 정책: 앱 안 디지털 상품은 스토어 결제만). */

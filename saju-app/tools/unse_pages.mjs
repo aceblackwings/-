@@ -201,7 +201,7 @@ export function indexHTML() {
   <div class="u-grid">${TTI.map((t) => `<a class="u-tile" href="${t.key}.html"><img src="../../assets/char/${t.key}_s3.webp" alt="" width="96" height="96" loading="lazy"><b>${t.name}띠</b><small>${t.kw}</small></a>`).join('')}</div>
   <section class="u-cta">
     <h2>띠 운세보다 더 정확하게</h2>
-    <p>생년월일과 태어난 시간으로 보는 무료 사주, 2027년 신년운세 책자, 12지신 타로와 궁합까지 광고 없이 모두 무료로 볼 수 있어요.</p>
+    <p>생년월일과 태어난 시간으로 보는 무료 사주, 2027년 신년운세 책자, 12지신 타로와 궁합까지 광고 없이 무료로 볼 수 있어요. 더 깊은 「자세히 보기」만 유료예요.</p>
     <a class="u-btn" href="../../index.html">12지신 강림 시작하기 →</a>
   </section>
 </main>

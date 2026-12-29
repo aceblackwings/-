@@ -6116,8 +6116,9 @@ function openReportPay(kind = 'life', notice = '') {
   const Y = kind === 'year' ? bookletYearNow() : null; const key = reportKey(kind);
   const rep = state.saju && state.fortune ? (kind === 'year' ? premiumYearOf(bookletData()) : lifeReportNow()) : null;
   const title = kind === 'year' ? `${Y}년 운세 자세히 보기` : P.name;
-  const ezHTML = real ? `<p class="cp-ez-h">간편하게 결제하기 · ${won(P.price)}</p>
-    <div class="cp-ez">${easyPayOrder(navigator.userAgent, navigator.maxTouchPoints || 0).map((c) => `<button type="button" class="cp-ez-b" data-lp="pay" data-ez="${c}">${EASY_PAYS[c].label}</button>`).join('')}</div>` : '';
+  const ezList = real ? easyPayOrder(navigator.userAgent, navigator.maxTouchPoints || 0, PAY.easyPays) : [];
+  const ezHTML = ezList.length ? `<p class="cp-ez-h">간편하게 결제하기 · ${won(P.price)}</p>
+    <div class="cp-ez">${ezList.map((c) => `<button type="button" class="cp-ez-b" data-lp="pay" data-ez="${c}">${EASY_PAYS[c].label}</button>`).join('')}</div>` : '';
   const box = document.createElement('div'); box.className = 'evo-modal pay-modal';
   box.innerHTML = `<div class="evo-box hanji hj-pay" role="dialog" aria-label="${esc(title)} 결제">
     <p class="hj-eyebrow">${R.icon} ${esc(title)}</p>
