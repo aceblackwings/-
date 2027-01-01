@@ -108,6 +108,7 @@ const BURN_RECS = ['괜히 불안한 마음', '나를 지치게 한 말', '자�
 const CHARMPAY_KEY = 'unmyeong2099.charmpay';
 import { hit } from './hit.js';
 import { takeHandoff } from './handoff.js';
+import { oldDreamUrl } from './dream.js';
 import { PAY, payMode, fillBiz, inApp } from './site.js';
 const IN_APP = inApp(); // v0.74 앱(A안)에서는 유료 부적·등불·결제를 숨김
 import { PAY_PRODUCTS, EASY_PAYS, easyPayOrder, ABANDON_LINE, PENDING_KEY, CUSTOMER_KEY, makeCustomerKey, validCustomerKey, makeOrder, tossRequest, parseReturn, cleanSearch, checkReturn, pendingAlive, payLogEntry, failLine, alreadyDone } from './pay.js';
@@ -451,6 +452,8 @@ function initForm() {
 
   applyEasyClass();
   setupSound();
+  const dreamUrl = !saved && !IN_APP ? oldDreamUrl(location.search) : ''; // v0.98 예전 꿈해몽 글에서 처음 온 사람은 꿈에서 이어지는 띠 운세로
+  if (dreamUrl) { location.replace(dreamUrl); return; }
   if (!saved) hit('land');
   const qs = new URLSearchParams(location.search);
   const hand = takeHandoff(); // v0.97 오늘의 띠 운세(/today/)에서 넘어온 생일·갈 곳

@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { CONCERNS } from '../js/character.js';
 import { putHandoff, takeHandoff, cleanHandoff } from '../js/handoff.js';
 import { fortuneOf, yearsOf, daysIn, kindOf, areaOf, dayAfter, dayName, KIND, AREA, ACTS, KEYS } from '../today/today.js';
+import { DREAMS, OLD_POSTS, dreamOf, oldDreamUrl } from '../js/dream.js';
 import { relationsOf } from '../blog/gunghap.js';
 import { josaProblems } from '../js/josa.js';
 import { toneProblems } from '../js/habit.js';
@@ -56,5 +57,18 @@ t('고민 목록이 앱과 같음 · 띠 해 · 날수', () => {
   assert.deepEqual([...html.matchAll(/<option value="([a-z]+)">([^<]+)/g)].filter(([, v]) => !['solar', 'lunar'].includes(v)).map(([, v, l]) => `${v}:${l}`).sort(), CONCERNS.map((c) => `${c.key}:${c.label}`).sort());
   assert.ok(yearsOf(5, 2027).includes(1977) && yearsOf(5, 2027).includes(2013) && !yearsOf(5, 2027).includes(1978));
   assert.equal(daysIn('solar', 1977, 2), 28); assert.ok([29, 30].includes(daysIn('lunar', 1977, 2)));
+});
+t('꿈해몽 글에서 이어지기(v0.98): 이음말 말투·조사, 고민 이름, 모르는 꿈, 예전 글 주소', () => {
+  const keys = CONCERNS.map((c) => c.key);
+  for (const [k, d] of Object.entries(DREAMS)) {
+    for (const x of [d.line, d.ask, `${d.name} 꾼 날, 내 운세는?`]) assert.deepEqual([...josaProblems(x), ...toneProblems(x)], [], x);
+    assert.ok(k === 'etc' ? d.concern === '' : keys.includes(d.concern), k); assert.ok(!/당첨|반드시|틀림없/.test(d.line + d.ask));
+  }
+  assert.equal(dreamOf('?utm_source=naver'), null); assert.equal(dreamOf('?dream=pig'), DREAMS.pig);
+  for (const bad of ['zzz', '', 'toString', '__proto__']) assert.equal(dreamOf(`?dream=${bad}`), DREAMS.etc);
+  for (const k of Object.values(OLD_POSTS)) assert.ok(DREAMS[k]);
+  const u = new URL(oldDreamUrl('?utm_source=naver&utm_medium=referral&utm_campaign=d1220_pigdream'), 'https://x.kr');
+  assert.equal(u.pathname, '/today/'); assert.equal(u.searchParams.get('dream'), 'pig'); assert.equal(u.searchParams.get('utm_source'), 'naver'); assert.equal(u.searchParams.get('utm_campaign'), 'd1220_pigdream');
+  for (const q of ['', '?utm_campaign=d1231_fortune', '?utm_campaign=constructor']) assert.equal(oldDreamUrl(q), '');
 });
 console.log(`today: ${pass} passed`);

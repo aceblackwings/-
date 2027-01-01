@@ -5,6 +5,7 @@ import { branchPair } from '../js/relations.js';
 import { lunarMonthDays } from '../js/lunar.js';
 import { hit } from '../js/hit.js';
 import { putHandoff } from '../js/handoff.js';
+import { dreamOf } from '../js/dream.js';
 
 export const KEYS = ['rat', 'ox', 'tiger', 'rabbit', 'dragon', 'snake', 'horse', 'sheep', 'monkey', 'rooster', 'dog', 'pig'];
 export const ELEMENT_WORD = ['나무', '불', '흙', '쇠', '물'];
@@ -119,6 +120,15 @@ if (typeof document !== 'undefined') {
   let plus = 0, pick = -1, listed = -1;
   const known = (() => { try { const p = JSON.parse(localStorage.getItem('unmyeong2099.profile')); return !!(p && p.year && p.gender && p.concern); } catch { return false; } })();
   const form = $('t-form');
+  // v0.98 꿈해몽 글에서 온 사람: 꿈 이야기를 이어받고, 궁금한 것을 미리 고르고, 사주 풀이 단추를 앞에 둔다
+  const dream = dreamOf(location.search);
+  if (dream) {
+    $('t-title').textContent = `${dream.name} 꾼 날, 내 운세는?`;
+    $('t-dream').textContent = `${dream.line} 이제 내 띠를 누르면 오늘 운세가 바로 나와요.`; $('t-dream').hidden = false;
+    if (dream.concern) form.concern.value = dream.concern;
+    const [a, b] = form.querySelectorAll('[type=submit]');
+    a.before(b); a.className = 't-sub'; b.className = 'u-btn';
+  }
   const fill = (sel, rows) => { const keep = sel.value; sel.replaceChildren(...rows.map(([v, label]) => new Option(label, v))); if (rows.some(([v]) => String(v) === keep)) sel.value = keep; };
   const fillDays = () => fill(form.day, [['', '일'], ...Array.from({ length: form.year.value && form.month.value ? daysIn(form.calendar.value, +form.year.value, +form.month.value) : 31 }, (_, i) => [i + 1, `${i + 1}일`])]);
   const fillYears = () => {
@@ -143,7 +153,7 @@ if (typeof document !== 'undefined') {
     $('t-area').textContent = f.areaTag;
     $('t-say').textContent = f.areaSay;
     $('t-act').textContent = f.act;
-    $('t-hook').textContent = f.hook;
+    $('t-hook').textContent = dream ? `띠는 태어난 해만 본 거예요. ${known ? '저장해 둔 생일로' : '생일을 넣으면'} 태어난 날의 글자까지 이어서 풀어 드려요.` : f.hook;
     if (!known) fillYears();
     $('t-year').href = `/unse/2027/${KEYS[pick]}`;
     $('t-year').textContent = `${name} 2027년 운세 보기 →`;
@@ -156,7 +166,8 @@ if (typeof document !== 'undefined') {
   document.addEventListener('visibilitychange', () => { if (!document.hidden) draw(); }); // 자정이 지나 다시 보면 새 날짜로
   // 이미 앱을 쓰던 사람은 생일을 다시 묻지 않고 바로 이어 준다
   form.querySelector('.t-fields').hidden = known; $('t-agree').hidden = known;
-  if (known) $('t-ask').textContent = '저장해 둔 내 생일로 이어서 볼까요?';
+  if (dream) $('t-ask').textContent = dream.ask;
+  else if (known) $('t-ask').textContent = '저장해 둔 내 생일로 이어서 볼까요?';
   fill(form.month, [['', '월'], ...Array.from({ length: 12 }, (_, i) => [i + 1, `${i + 1}월`])]); fillDays();
   for (const k of ['calendar', 'year', 'month']) form[k].addEventListener('change', fillDays);
   form.addEventListener('change', () => { $('t-err').textContent = ''; });
