@@ -1,6 +1,6 @@
 import { inApp } from './site.js';
 
-export const HIT_EVENTS = ['land', 'saju', 'summon'];
+export const HIT_EVENTS = ['land', 'saju', 'summon', 'today', 'tti'];
 const KEY = 'unmyeong2099.hit';
 
 export function cleanHitLabel(value) {

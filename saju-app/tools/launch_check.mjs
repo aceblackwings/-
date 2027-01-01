@@ -17,7 +17,7 @@ if (PAY.freeReports) todo.push('js/site.js PAY.freeReports가 true → 유료 �
 if (mode === 'live') console.log('실제 결제 키(live_ck_) 사용 중 — 호스팅 환경 변수 TOSS_SECRET_KEY도 live_sk_인지 꼭 확인(짝이 다르면 결제 승인이 실패해요)');
 if (BIZ.domain) {
   const base = BIZ.domain.replace(/\/$/, '');
-  const pages = ['', 'legal/shop.html', 'legal/terms.html', 'legal/privacy.html', 'legal/refund.html', 'legal/free.html', ...readdirSync(join(root, 'unse/2027')).filter((f) => f.endsWith('.html')).map((f) => `unse/2027/${f}`)];
+  const pages = ['', 'today/', 'legal/shop.html', 'legal/terms.html', 'legal/privacy.html', 'legal/refund.html', 'legal/free.html', ...readdirSync(join(root, 'unse/2027')).filter((f) => f.endsWith('.html')).map((f) => `unse/2027/${f}`)];
   const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map((p) => `  <url><loc>${base}/${p}</loc></url>`).join('\n')}\n</urlset>\n`;
   writeFileSync(join(root, 'sitemap.xml'), sitemapWith(xml));
   console.log(`sitemap.xml 만듦(${pages.length}쪽) — robots.txt 끝에 「Sitemap: ${base}/sitemap.xml」 한 줄을 넣어 주세요`);

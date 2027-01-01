@@ -57,7 +57,7 @@ const head = ({ title, desc, path, icon, ld }) => `<!doctype html>
   <link rel="stylesheet" href="/blog/blog.css">${ld ? `\n  <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>` : ''}
 </head>
 <body>`;
-const foot = `<footer class="u-foot"><p>사주와 띠 이야기는 재미로 보는 읽을거리예요. 건강·법률·투자 판단은 전문가와 함께 하세요.</p><p><a href="/">12지신 강림</a> · <a href="/blog/">사주 이야기</a> · <a href="/unse/2027/">띠별 2027년 운세</a></p></footer>
+const foot = `<footer class="u-foot"><p>사주와 띠 이야기는 재미로 보는 읽을거리예요. 건강·법률·투자 판단은 전문가와 함께 하세요.</p><p><a href="/">12지신 강림</a> · <a href="/today/">오늘의 띠 운세</a> · <a href="/blog/">사주 이야기</a> · <a href="/unse/2027/">띠별 2027년 운세</a></p></footer>
 </body>
 </html>
 `;

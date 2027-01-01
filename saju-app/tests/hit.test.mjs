@@ -39,4 +39,6 @@ assert.equal(points.length, 3);
 assert.equal((await handleHit(request({ e: 'land', src: '19900101', c: '1990-01-01' }), env)).status, 204);
 assert.deepEqual(points.at(-1), { blobs: ['land', 'other', ''], indexes: ['land'] });
 assert.equal((await handleHit(request({ e: 'land' }), {})).status, 204);
+// v0.97 오늘의 띠 운세: 방문·띠 누름도 세고, 블로그에서 온 표시가 그 탭의 앱 첫 화면까지 이어짐
+for (const e of ['today', 'tti']) assert.equal((await handleHit(request({ e, src: 'naver', c: 'd0103_fortune' }), env)).status, 204);
 console.log('Tistory analytics tests passed');

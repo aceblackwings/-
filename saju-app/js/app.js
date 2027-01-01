@@ -107,6 +107,7 @@ const WISH_RECS = ['자격증 시험 합격', '가족 모두 건강하기', '좋
 const BURN_RECS = ['괜히 불안한 마음', '나를 지치게 한 말', '자꾸 미루는 버릇', '꽉 막힌 일의 답답함', '다툰 뒤 남은 서운함', '잠 못 들게 하는 걱정'];
 const CHARMPAY_KEY = 'unmyeong2099.charmpay';
 import { hit } from './hit.js';
+import { takeHandoff } from './handoff.js';
 import { PAY, payMode, fillBiz, inApp } from './site.js';
 const IN_APP = inApp(); // v0.74 앱(A안)에서는 유료 부적·등불·결제를 숨김
 import { PAY_PRODUCTS, EASY_PAYS, easyPayOrder, ABANDON_LINE, PENDING_KEY, CUSTOMER_KEY, makeCustomerKey, validCustomerKey, makeOrder, tossRequest, parseReturn, cleanSearch, checkReturn, pendingAlive, payLogEntry, failLine, alreadyDone } from './pay.js';
@@ -437,7 +438,9 @@ function initForm() {
     const prev = load(STORE_KEY, null);
     if (!prev || prev.concern !== profile.concern) save(JOURNEY_KEY, emptyJourney(profile.concern));
     save(STORE_KEY, profile);
-    start(profile, firstTime ? 'summon' : 'today');
+    const go = state.handGo; state.handGo = null;
+    start(profile, firstTime && !go ? 'summon' : 'today');
+    if (go) { openHandoff(go); hit('saju'); } // v0.97 띠 운세에서 생일을 적고 온 사람은 고른 화면(오늘·내 사주)으로 바로
   });
 
   $('#btn-edit').addEventListener('click', () => {
@@ -450,7 +453,15 @@ function initForm() {
   setupSound();
   if (!saved) hit('land');
   const qs = new URLSearchParams(location.search);
-  if (saved && saved.gender && saved.concern && !solarDateOf(saved).error && qs.get('auto') !== '0') start(saved);
+  const hand = takeHandoff(); // v0.97 오늘의 띠 운세(/today/)에서 넘어온 생일·갈 곳
+  if (saved && saved.gender && saved.concern && !solarDateOf(saved).error && qs.get('auto') !== '0') { start(saved); if (hand) openHandoff(hand.go); }
+  else if (hand && hand.year && CONCERNS.some((c) => c.key === hand.concern)) {
+    form.calendar.value = hand.calendar; form.year.value = hand.year; form.month.value = String(hand.month); refresh();
+    form.day.value = String(hand.day); form.gender.value = hand.gender; form.concern.value = hand.concern;
+    form.timeUnknown.checked = true; form.time.disabled = true; refresh();
+    if (Number(form.day.value) === hand.day) { state.handGo = hand.go; form.requestSubmit(); } // 없는 날짜면 채워 둔 채 첫 화면에서 고치게
+    else toast('태어난 날을 한 번 더 확인해 주세요');
+  }
   else if (qs.has('gallery')) start({ name: '미리보기', calendar: 'solar', year: 1998, month: 5, day: 20, time: '09:30', timeUnknown: false, lonCorr: true, zasi: 'early', gender: 'female', concern: 'job' }); // 저장하지 않는 견본 프로필
   if (qs.has('gallery') && state.saju) selectTab('gallery');
   handleEasyLink();
@@ -3097,17 +3108,24 @@ function reactFace(r, z) {
   const u = emoImage(z.key, r.mood, state.saju.yongsin) || charImage(z.key, 5, state.saju.yongsin);
   return u ? `<img src="${u}" alt="" draggable="false">` : '<span>🐾</span>';
 }
+/** v0.97 띠 운세에서 온 사람: 내 사주 또는 펼쳐진 오늘 운세로 바로. 쿠키는 연 것으로 적지 않아 「한 번 더 굴려 보기」의 첫 보상이 남는다 */
+function openHandoff(go) {
+  if (go === 'saju') { selectTab('saju'); return; }
+  state.fortunePeek = true; renderToday(); selectTab('today');
+  setTimeout(() => { const c = $('#five-card'); if (c) window.scrollTo(0, window.scrollY + c.getBoundingClientRect().top - ($('.tabs')?.offsetHeight || 0) - 16); }, 350); // 위에 붙는 탭에 제목이 가리지 않게
+}
 function cookieCardHTML() {
   const f = state.fortune; const opened = cookieOpened(load(COOKIE_KEY, {}), f.dateKey);
   const { gold, sp, r, z } = cookieInfo();
   const g = gold ? ' gold' : '';
-  if (opened && !state.cookieReplay) {
+  if ((opened || state.fortunePeek) && !state.cookieReplay) {
     return `<article class="card fc-card open${g}" id="fc-card">
       <div class="fc-top"><span class="fc-broken${g}"><i class="l">${cookieHalf('l', gold, sp)}</i><i class="r">${cookieHalf('r', gold, sp)}</i></span>
         <span class="fc-top-t"><b>${gold ? '✨ 오늘은 황금 쿠키' : '🥠 오늘의 포춘 쿠키'}</b><small class="fc-say-s" data-casual>${esc(z.name)} 지신 · 「${esc(r.line)}」</small><button type="button" class="linkish" data-fc-replay>🔄 한 번 더 굴려 보기</button></span></div>
       ${gold ? `<p class="fc-goldnote">✨ ${esc(GOLD_NOTE)}</p>` : ''}
       ${specialLine(sp)}
       ${fiveCardHTML()}
+      ${state.fortunePeek ? '<div class="fc-next" style="text-align:center;margin:14px 0"><p style="margin:0 0 8px">이 운세는 태어난 날의 글자에서 나왔어요. 타고난 성격과 앞으로의 흐름도 이어서 볼까요?</p><button class="primary" type="button" data-tl-step="saju" style="width:100%">🀄 내 사주 풀이 보기 →</button></div>' : ''}
       ${charmNudgeHTML('today')}
     </article>`;
   }
