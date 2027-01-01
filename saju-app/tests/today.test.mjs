@@ -71,4 +71,9 @@ t('꿈해몽 글에서 이어지기(v0.98): 이음말 말투·조사, 고민 이
   assert.equal(u.pathname, '/today/'); assert.equal(u.searchParams.get('dream'), 'pig'); assert.equal(u.searchParams.get('utm_source'), 'naver'); assert.equal(u.searchParams.get('utm_campaign'), 'd1220_pigdream');
   for (const q of ['', '?utm_campaign=d1231_fortune', '?utm_campaign=constructor']) assert.equal(oldDreamUrl(q), '');
 });
+t('띠 그림은 작은 것만(v0.99): 12장 합쳐 200KB 아래', () => {
+  let sum = 0;
+  for (const k of KEYS) { assert.ok(html.includes(`src="/assets/char/sm/${k}_s3.webp"`), k); sum += readFileSync(new URL(`../assets/char/sm/${k}_s3.webp`, import.meta.url)).length; }
+  assert.ok(sum < 200 * 1024, String(sum)); assert.ok(js.includes('/assets/char/sm/') && !/src="\/assets\/char\/[a-z]+_/.test(html));
+});
 console.log(`today: ${pass} passed`);

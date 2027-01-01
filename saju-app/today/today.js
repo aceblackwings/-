@@ -146,7 +146,7 @@ if (typeof document !== 'undefined') {
     $('t-out').hidden = pick < 0;
     if (pick < 0) return;
     const f = fortuneOf(date, pick), name = `${ANIMALS[pick]}띠`;
-    $('t-img').src = `/assets/char/${KEYS[pick]}_s3.webp`;
+    $('t-img').src = `/assets/char/sm/${KEYS[pick]}_s3.webp`;
     $('t-name').textContent = `${name} ${plus ? '내일' : '오늘'} 운세`;
     $('t-tag').textContent = f.tag;
     $('t-main').textContent = f.main;
